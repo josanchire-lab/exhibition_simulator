@@ -3510,6 +3510,8 @@ if(!window.__VS){ (async()=>{
   const el=document.getElementById('demoSession'); if(!el) return;
   openSession(el.textContent);
   hist.list=[snapP()]; hist.keys=[keyOf(hist.list[0])]; hist.i=0; histUI();
+  { const V=views.iso; tween=null; camera.fov=45; camera.updateProjectionMatrix(); camera.position.set(...V.p); controls.target.set(...V.t); controls.update();
+    document.querySelectorAll('.btns .rb').forEach(b=>b.classList.toggle('on',b.dataset.v==='iso')); }
   setTimeout(()=>{ pdfMsg.hidden=true; },60);
 })(); }
 // actualizar el visor (solo su propietario, con #owner): soltar o elegir el archivo de sesión
