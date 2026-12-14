@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ES CAD mode</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,500;0,600;0,700;1,500;1,700&display=swap">
+<style>
+/* Same dark ribbon, stage and floating panels as ES Basic and Cafeteria. */
+:root{
+  --bg:#202124;--surface:#26272b;--surface-2:#2f3136;--raise:#34363c;--fg:#e8e9ec;--muted:#9a9ea8;
+  --line:#3a3c42;--line-soft:#313338;
+  --accent:#39ff14;--accent-hi:#6dff52;--on-accent:#04210a;--pink:#ff2cd4;
+  --floor:#2e333c;--grid:#3b4350;--grid-hi:#505c6d;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#2e2f32;color:var(--fg);font-family:"Roboto",system-ui,sans-serif;font-size:14px;line-height:1.5;
+  overflow:hidden;-webkit-font-smoothing:antialiased}
+#app{height:100%;display:flex;flex-direction:column}
+button{font:inherit;font-size:12px;font-family:"Roboto",system-ui,sans-serif;font-weight:600;letter-spacing:.05em;
+  background:var(--surface-2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 15px;cursor:pointer;
+  transition:background .16s,border-color .16s,color .16s}
+button:hover{background:var(--raise);border-color:var(--raise)}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[disabled]{opacity:.45;cursor:default}
+
+/* ---- ribbon ---- */
+#ribbon{position:relative;z-index:20;flex:0 0 78px;height:78px;background:#202124;border-bottom:1px solid #000;display:flex;
+  align-items:stretch;overflow-x:auto;overflow-y:hidden;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#ribbon .grp{display:flex;flex-direction:column;justify-content:space-between;padding:7px 10px 4px;border-right:1px solid var(--line);flex:0 0 auto}
+#ribbon .grp .row{display:flex;align-items:center;gap:3px;flex:1}
+#ribbon .grp .cap{font-size:10px;color:var(--muted);text-align:center;letter-spacing:.04em;padding-top:2px;line-height:1.2}
+#ribbon .brand{flex-direction:row;align-items:center;justify-content:flex-start;gap:11px;padding:0 18px 0 12px;min-width:210px}
+#ribbon .brand .logo{width:38px;height:38px;flex:0 0 auto}
+#ribbon .brand .btxt{display:flex;flex-direction:column}
+#ribbon .brand h1{font:700 17px/1.1 "Space Grotesk",Roboto,system-ui,sans-serif;letter-spacing:-.01em;color:var(--accent);white-space:nowrap;
+  cursor:text;outline:none;border-radius:4px;padding:1px 4px;margin:0 0 0 -4px;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+#ribbon .brand h1:hover{background:rgba(255,255,255,.07)}
+#ribbon .brand h1:focus{background:rgba(255,255,255,.1);box-shadow:0 0 0 1px var(--accent);text-overflow:clip}
+#ribbon .brand .ref{color:var(--muted);font-size:11px;margin-top:3px;white-space:nowrap}
+#ribbon .rb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:58px;height:46px;padding:0 8px;border:0;
+  border-radius:6px;background:transparent;color:var(--fg);font-size:11px;font-weight:400;letter-spacing:0;line-height:1;cursor:pointer;white-space:nowrap;margin:0;align-self:center}
+#ribbon .rb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#ribbon .rb:hover:not(:disabled){background:#34363c}
+#ribbon .rb.sm{min-width:44px}
+#ribbon .rb[aria-pressed="true"],#ribbon .rb[aria-expanded="true"]{background:var(--accent);color:var(--on-accent)}
+#ribbon .rb[aria-pressed="true"]:hover:not(:disabled),#ribbon .rb[aria-expanded="true"]:hover:not(:disabled){background:var(--accent-hi)}
+#ribbon .rb:disabled{opacity:.35;cursor:default}
+#ribbon .tf[aria-pressed="true"],#ribbon .tf[aria-pressed="true"]:hover:not(:disabled){background:var(--pink);color:#fff}
+#ribbon .hide{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;gap:3px 14px;align-content:center}
+#ribbon .ck{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:400;letter-spacing:0;white-space:nowrap;background:none;border:0;padding:1px 2px;color:var(--fg);border-radius:4px}
+#ribbon .ck:hover,#ribbon .ck[aria-pressed="true"]:hover{background:rgba(255,255,255,.06)}
+#ribbon .ck[aria-pressed="true"]{background:none;color:var(--fg)}
+#ribbon .ck::before{content:"";width:15px;height:15px;border-radius:4px;background:var(--surface-2) center/12px no-repeat;border:1px solid #4a4d55;flex:none}
+#ribbon .ck[aria-pressed="true"]::before{background-color:var(--accent);border-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2304210a' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+#spaceBtn{display:inline-flex;align-items:center;gap:3px;font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;border-radius:4px;letter-spacing:inherit}
+#spaceBtn .spChev{width:12px;height:12px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s ease}
+#spaceBtn:hover,#spaceBtn[aria-expanded="true"]{color:var(--spAcc,#39ff14)}
+#spaceBtn[aria-expanded="true"] .spChev{transform:rotate(180deg)}
+#spaceBtn:focus-visible{outline:2px solid var(--spAcc,#39ff14);outline-offset:2px}
+#spaceMenu{position:fixed;z-index:60;min-width:230px;background:rgba(38,39,43,.98);border:1px solid #3a3c42;border-radius:10px;padding:6px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2px}
+#spaceMenu[hidden]{display:none}
+#spaceMenu .sp{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:7px;color:#e8e9ec;text-decoration:none;font-size:13px}
+#spaceMenu .sp b{font-weight:500}
+#spaceMenu a.sp:hover{background:#34363c}
+#spaceMenu .sp.cur{border-left:2px solid var(--pink);border-radius:0 7px 7px 0;cursor:default}
+
+/* ---- stage ---- */
+main{flex:1 1 auto;min-height:0;display:flex;position:relative}
+#stage{position:relative;flex:1 1 auto;min-width:0;background:var(--floor);cursor:default;touch-action:none;overflow:hidden}
+#stage canvas{display:block}
+#engineErr{position:absolute;inset:0;display:grid;place-items:center;color:var(--fg);font-size:14px;z-index:30;background:var(--floor)}
+#engineErr[hidden]{display:none}
+#dTray{position:absolute;top:0;left:0;bottom:0;width:132px;background:#202124;border-right:1px solid #000;z-index:7;overflow-y:auto;
+  padding:10px 12px 16px;box-shadow:2px 0 10px rgba(0,0,0,.3)}
+#dTray .tray-h{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px;text-align:center}
+#dList{display:flex;flex-direction:column;gap:12px;align-items:center}
+.dslot{width:104px;cursor:pointer;text-align:center;font-size:11px;font-weight:400;letter-spacing:0;color:#e8e9ec;background:none;border:0;padding:0;display:block}
+.dslot:hover{background:none;border:0}
+.dslot .im{width:104px;height:104px;border-radius:8px;border:1px solid #474a52;background:#2f3136 center/92% no-repeat;position:relative;display:block;margin-bottom:5px}
+.dslot:hover .im{border-color:var(--accent)}
+.dslot .im::after{content:'+';position:absolute;right:5px;bottom:5px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-accent);
+  font:600 17px/22px Roboto,system-ui,sans-serif;text-align:center}
+#fsBtn{position:absolute;right:12px;top:12px;z-index:4;width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:6px;
+  background:rgba(32,33,36,.85);border:1px solid #3a3c42;color:#e8e9ec}
+#fsBtn:hover{background:#34363c}
+#fsBtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#hint{position:absolute;left:calc(50% + 66px);bottom:12px;transform:translateX(-50%);z-index:3;max-width:calc(100% - 520px);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;background:rgba(32,33,36,.85);color:#c4c7cd;border-radius:20px;padding:7px 18px;font-size:12.5px;pointer-events:none}
+#dimTags{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+#dimTags b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);padding:3px 8px;border-radius:5px;background:rgba(13,18,23,.88);
+  border:1px solid #474a52;color:#e8e9ec;font:600 11.5px/1.2 Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#dimTags b small{display:block;font-size:8.5px;font-weight:600;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+#dimTags b[hidden]{display:none}
+#toast{position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:90;max-width:calc(100% - 120px);background:rgba(32,33,36,.92);color:#e8e9ec;
+  border:1px solid #3a3c42;border-radius:20px;padding:7px 16px;font-size:12px;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast[hidden]{display:none}
+#empty{position:absolute;left:calc(50% + 66px);top:42%;transform:translate(-50%,-50%);z-index:2;text-align:center;color:#c4c7cd;pointer-events:none;max-width:420px}
+#empty b{display:block;font:700 22px/1.2 "Space Grotesk",Roboto,sans-serif;color:var(--fg);margin-bottom:8px}
+#empty[hidden]{display:none}
+
+/* ---- side panel ---- */
+aside{position:absolute;top:56px;right:12px;z-index:8;width:300px;max-height:calc(100% - 76px);overflow-y:auto;background:rgba(38,39,43,.97);
+  border:1px solid #3a3c42;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+aside section{padding:16px 16px 18px;border-bottom:1px solid var(--line)}
+aside section:last-of-type{border-bottom:0}
+aside section[hidden]{display:none}
+aside h2{margin:0 0 12px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:flex;justify-content:space-between;align-items:baseline}
+aside h2 span{font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
+dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline}
+dt{color:var(--muted);font-size:12.5px}
+dd{margin:0;font-size:12.5px;font-variant-numeric:tabular-nums}
+dd em{font-style:normal;color:var(--accent);font-weight:600}
+.lbl{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.g3 label{display:block;font-size:10.5px;color:var(--muted)}
+.g3 label span{display:block;margin-bottom:3px}
+input[type=number],input[type=text]{width:100%;background:#15171b;color:var(--fg);border:1px solid #3a3d44;border-radius:5px;padding:6px 7px;
+  font:400 12.5px Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;outline:none}
+input[type=number]:focus,input[type=text]:focus{border-color:var(--accent)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.seg button{padding:6px 2px;font-size:11.5px;letter-spacing:0;border-radius:5px}
+.btn2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}
+.btn2 button{padding:8px 4px;font-size:11.5px;letter-spacing:0}
+.sw{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.sw button{width:26px;height:26px;min-width:0;padding:0;border-radius:50%;border:2px solid #3a3d44}
+.sw button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 1px #000;background:inherit}
+.sw .colour{position:relative;width:26px;height:26px;border-radius:50%;border:2px solid #3a3d44;overflow:hidden;cursor:pointer}
+.sw .colour input{position:absolute;inset:-4px;width:40px;height:40px;border:0;padding:0;opacity:0;cursor:pointer}
+.sw .colour::after{content:'+';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:600 14px Roboto;text-shadow:0 0 3px #000;pointer-events:none}
+.finname{font-size:11.5px;color:var(--muted);margin:7px 0 0}
+#partList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:200px;overflow-y:auto}
+#partList li{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;font-size:12.5px;cursor:pointer;user-select:none}
+#partList li:hover{background:#34363c}
+#partList li.on{background:rgba(255,44,212,.16);box-shadow:inset 2px 0 0 var(--pink)}
+#partList li i{width:11px;height:11px;border-radius:3px;flex:none;border:1px solid rgba(255,255,255,.25)}
+#partList li span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#partList li small{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.mini{font-size:11.5px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+.alg{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:5px;align-items:center}
+.alg span{font-size:11px;color:var(--muted);padding-right:4px}
+.alg button{padding:6px 2px;font-size:11px;letter-spacing:0;border-radius:5px}
+
+/* ---- dialogs ---- */
+.ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:rgba(4,7,10,.74);backdrop-filter:blur(4px)}
+.ov[hidden]{display:none}
+.sheet{position:relative;width:min(760px,100%);max-height:calc(100vh - 48px);overflow:auto;background:rgba(13,18,23,.98);color:var(--fg);
+  border:1px solid var(--line);border-radius:12px;padding:40px 46px 42px;box-shadow:0 26px 70px rgba(0,0,0,.6);font-size:16.5px;line-height:1.62}
+.sheet h3{margin:0 0 18px;font:700 clamp(21px,2.6vw,27px)/1.2 "Space Grotesk",system-ui,sans-serif;color:var(--accent)}
+.sheet p,.sheet li{font-family:"Source Sans 3",system-ui,sans-serif;font-weight:500}
+.sheet p{margin:0 0 13px}
+.sheet ol{margin:0;padding-left:24px;display:grid;gap:14px}
+.sheet li::marker{color:var(--accent);font-weight:700}
+.lbclose{position:absolute;right:14px;top:14px;width:32px;height:32px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:17px;line-height:1}
+#libBox{width:min(980px,100%);padding:0;display:flex;flex-direction:column;font-size:13px}
+#libBox .lh{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid #33363d}
+#libBox .lh b{font:700 18px "Space Grotesk",Roboto,sans-serif;color:var(--accent)}
+#libBox .lh span{color:var(--muted);font-size:12px;flex:1}
+#libBox .lh .lbclose{position:static}
+#libGrid{list-style:none;margin:0;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;overflow:auto}
+#libGrid li{background:#202124;border:1px solid #3a3d44;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+#libGrid li.cur{border-color:var(--pink)}
+#libGrid .th{aspect-ratio:4/3;background:#2f3136 center/cover no-repeat}
+#libGrid .tx{padding:9px 11px 4px}
+#libGrid .tx b{display:block;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#libGrid .tx small{color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+#libGrid .ac{display:flex;gap:6px;padding:8px 11px 11px}
+#libGrid .ac button{flex:1;padding:6px 4px;font-size:11.5px;letter-spacing:0}
+#libGrid .ac .del:hover{border-color:#e5604d;color:#ff9a8a;background:transparent}
+#libEmpty{padding:36px 20px;text-align:center;color:var(--muted)}
+#libEmpty[hidden]{display:none}
+
+@media (max-width:860px){#ribbon{flex-basis:52px;height:52px}#ribbon>.grp:not(.brand){display:none}#hint{display:none}aside{width:260px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="ribbon">
+    <div class="grp brand"><svg class="logo" viewBox="0 0 150 150" aria-hidden="true"><rect width="150" height="150" rx="30" fill="#24091f"/><rect x="4" y="4" width="142" height="142" rx="27" fill="none" stroke="#ff2cd4" stroke-width="5"/><text x="75" y="101" text-anchor="middle" font-family="Roboto,Inter,system-ui,sans-serif" font-size="74" font-weight="500" letter-spacing="-2" fill="#ff2cd4">Es</text></svg><div class="btxt"><h1 id="projTitle" contenteditable="plaintext-only" spellcheck="false" title="Click to rename the object">New object</h1><small class="ref"><button type="button" id="spaceBtn" aria-haspopup="true" aria-expanded="false" title="Go to another space">CAD mode · custom objects<svg class="spChev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></small></div></div>
+    <div id="spaceMenu" role="menu" hidden>
+        <span class="sp cur" role="menuitem" aria-current="page"><b>CAD mode</b></span>
+        <a class="sp" role="menuitem" href="standard.html" target="_blank" rel="noopener"><b>Basic</b></a>
+        <a class="sp" role="menuitem" href="cafeteria.html" target="_blank" rel="noopener"><b>Cafeteria</b></a>
+        <a class="sp" role="menuitem" href="atrium.html" target="_blank" rel="noopener"><b>Atrium</b></a>
+        <a class="sp" role="menuitem" href="index.html" target="_blank" rel="noopener"><b>Home</b></a>
+      </div>
+    <div class="grp"><div class="row">
+      <button class="rb sm" id="bNew" type="button" title="Start a new, empty object (Undo brings the old one back)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>New</button>
+      <button class="rb sm" id="bSave" type="button" title="Save the object to a file (Ctrl/⌘+S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3"/><rect x="8" y="13" width="8" height="5" rx=".5"/></svg>Save</button>
+      <button class="rb sm" id="bOpen" type="button" title="Open an object file (Ctrl/⌘+O)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1"/><path d="M3 7v11a2 2 0 0 0 2 2h13l3-9H7l-3 9"/></svg>Open</button>
+      <input type="file" id="fileIn" accept=".json,application/json" hidden>
+    </div><div class="cap">File</div></div>
+    <div class="grp"><div class="row">
+      <button class="rb sm" id="bUndo" type="button" disabled title="Undo (Ctrl/⌘+Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+      <button class="rb sm" id="bRedo" type="button" disabled title="Redo (Ctrl/⌘+Shift+Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>Redo</button>
+      <button class="rb sm" id="bDup" type="button" disabled title="Duplicate the selected parts (Ctrl/⌘+D)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Duplicate</button>
+      <button class="rb sm" id="bDel" type="button" disabled title="Delete the selected parts (Del)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>Delete</button>
+    </div><div class="cap">Edit</div></div>
+    <div class="grp"><div class="row">
+      <button class="rb tf" data-tf="translate" type="button" aria-pressed="true" title="Move the selected parts along the arrows (W)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>Move</button>
+      <button class="rb tf" data-tf="rotate" type="button" aria-pressed="false" title="Turn the selected parts on the rings (E)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>Rotate</button>
+      <button class="rb tf" data-tf="scale" type="button" aria-pressed="false" title="Resize the selected part with the handles (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="10" height="10" rx="1"/><path d="M14 3h7v7M21 3l-8 8"/></svg>Resize</button>
+    </div><div class="cap">Transform</div></div>
+    <div class="grp"><div class="row">
+      <button class="rb" data-view="overview" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>Overview</button>
+      <button class="rb" data-view="front" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="1"/><path d="M8 8h8M8 12h5"/></svg>Front</button>
+      <button class="rb" data-view="side" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16H7z"/><path d="M17 4l3 2v16l-3-2"/></svg>Side</button>
+      <button class="rb" data-view="top" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h8V4M12 16h8"/></svg>Top</button>
+    </div><div class="cap">View</div></div>
+    <div class="grp"><div class="row"><div class="hide">
+      <button class="ck" id="bDims" type="button" aria-pressed="true" title="Show the overall size of the object">Dimensions</button>
+      <button class="ck" id="bSnap" type="button" aria-pressed="true" title="Move in steps (set in the Object panel) and turn in 15° steps">Snap</button>
+    </div></div><div class="cap">Show</div></div>
+    <div class="grp"><div class="row">
+      <button class="rb" id="bLibAdd" type="button" title="Keep this object in the library, to use it in the spaces"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M12 9v7M8.5 12.5h7"/></svg>Add to library</button>
+      <button class="rb" id="bLib" type="button" aria-expanded="false" title="See the objects kept in the library"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Library</button>
+    </div><div class="cap">Library</div></div>
+    <div class="grp"><div class="row">
+      <button class="rb" id="helpBtn" type="button" aria-expanded="false" title="How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.4M12 17v.5"/></svg>How it works</button>
+    </div><div class="cap">Help</div></div>
+  </header>
+
+  <main>
+    <div id="stage">
+      <div id="engineErr" hidden>The 3D engine could not be loaded. Check the connection and reload.</div>
+      <div id="dTray"><div class="tray-h">Add</div><div id="dList"></div></div>
+      <button id="fsBtn" type="button" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <div id="dimTags"><b id="dW"><small>Width</small><span></span></b><b id="dH"><small>Height</small><span></span></b><b id="dD"><small>Depth</small><span></span></b></div>
+      <div id="empty"><b>Build an object</b>Click a shape on the left to add it. Combine boxes, panels, tubes and other parts, then keep the object in the library.</div>
+      <div id="hint">Click a part to select it · shift-click to add · drag to orbit · right-drag to pan · scroll to zoom</div>
+    </div>
+    <aside id="side">
+      <section id="objSec">
+        <h2>Object <span id="objCount"></span></h2>
+        <dl><dt>Overall size (W × H × D)</dt><dd><em id="objSize">—</em></dd></dl>
+        <span class="lbl">Snap step</span>
+        <div class="seg" id="stepSel">
+          <button type="button" data-step="1" aria-pressed="false">1 mm</button>
+          <button type="button" data-step="5" aria-pressed="false">5 mm</button>
+          <button type="button" data-step="10" aria-pressed="true">10 mm</button>
+          <button type="button" data-step="50" aria-pressed="false">50 mm</button>
+        </div>
+        <div class="btn2">
+          <button type="button" id="bFloor" title="Lower or raise the whole object so it stands on the floor">Put on the floor</button>
+          <button type="button" id="bCentre" title="Centre the object on the pink cross, its base point in the spaces">Centre on base</button>
+        </div>
+      </section>
+      <section id="listSec" hidden>
+        <h2>Parts</h2>
+        <ul id="partList"></ul>
+      </section>
+      <section id="partSec" hidden>
+        <h2><span id="pShape" style="color:var(--accent);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:12px"></span></h2>
+        <input type="text" id="pName" maxlength="60" aria-label="Part name">
+        <span class="lbl">Size, mm</span>
+        <div class="g3" id="pDims"></div>
+        <span class="lbl">Position, mm <small style="text-transform:none;letter-spacing:0;font-weight:400">(centre of the part)</small></span>
+        <div class="g3">
+          <label><span>X</span><input type="number" step="1" data-k="pos" data-i="0"></label>
+          <label><span>Y (up)</span><input type="number" step="1" data-k="pos" data-i="1"></label>
+          <label><span>Z</span><input type="number" step="1" data-k="pos" data-i="2"></label>
+        </div>
+        <span class="lbl">Rotation, °</span>
+        <div class="g3">
+          <label><span>X</span><input type="number" step="1" data-k="rot" data-i="0"></label>
+          <label><span>Y</span><input type="number" step="1" data-k="rot" data-i="1"></label>
+          <label><span>Z</span><input type="number" step="1" data-k="rot" data-i="2"></label>
+        </div>
+        <span class="lbl">Finish</span>
+        <div class="sw" id="pFin"></div>
+        <p class="finname" id="pFinName"></p>
+      </section>
+      <section id="multiSec" hidden>
+        <h2>Selection <span id="mCount"></span></h2>
+        <div class="alg">
+          <span>Width</span><button type="button" data-al="x0">Left</button><button type="button" data-al="x1">Centre</button><button type="button" data-al="x2">Right</button>
+          <span>Height</span><button type="button" data-al="y0">Bottom</button><button type="button" data-al="y1">Middle</button><button type="button" data-al="y2">Top</button>
+          <span>Depth</span><button type="button" data-al="z0">Back</button><button type="button" data-al="z1">Centre</button><button type="button" data-al="z2">Front</button>
+        </div>
+        <p class="mini">Lines the selected parts up on the edge or centre of the whole selection.</p>
+        <span class="lbl">Finish for all</span>
+        <div class="sw" id="mFin"></div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="ov" id="helpBox" role="dialog" aria-modal="true" aria-label="How it works" hidden>
+  <div class="sheet">
+    <button type="button" class="lbclose" aria-label="Close">&times;</button>
+    <h3>How it works</h3>
+    <ol>
+      <li><b>Add parts.</b> Click a shape in the bar on the left: box, panel, cylinder, tube, cone, sphere or wedge. It lands on the floor, next to what is already there.</li>
+      <li><b>Size and place them.</b> Click a part to select it. Type its size, position and rotation in millimetres and degrees in the panel on the right, or drag the handles: <b>Move</b> (W), <b>Rotate</b> (E) and <b>Resize</b> (R). With <b>Snap</b> on, parts move in the step chosen in the Object panel and turn in 15° steps.</li>
+      <li><b>Finish.</b> Each part has a finish (white, black, aluminium, oak, glass, acrylic or fabric) and a colour you can change with the <b>+</b> swatch.</li>
+      <li><b>Several parts.</b> Shift-click, or Ctrl/⌘+A, to select several. Move or turn them together, line them up with the buttons in the Selection panel, or give them all the same finish. <b>Duplicate</b> (Ctrl/⌘+D) and <b>Delete</b> (Del) work on the whole selection.</li>
+      <li><b>Base point.</b> The pink cross on the floor is the object's base point: the spaces place the object by it. <b>Centre on base</b> puts the object on it, standing on the floor.</li>
+      <li><b>Keep it.</b> <b>Save</b> and <b>Open</b> keep the object in a file. <b>Add to library</b> keeps it in this browser, with a picture, so the spaces can use it; <b>Library</b> lists them. Undo and Redo step back and forth (Ctrl/⌘+Z).</li>
+      <li><b>Look around.</b> Drag to orbit, right-drag to pan, scroll to zoom. <b>Overview</b>, <b>Front</b>, <b>Side</b> and <b>Top</b> frame the whole object; F frames it from where you are.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="ov" id="libOv" role="dialog" aria-modal="true" aria-label="Library" hidden>
+  <div class="sheet" id="libBox">
+    <div class="lh"><b>Library</b><span id="libSub"></span><button type="button" class="lbclose" id="libClose" aria-label="Close">&times;</button></div>
+    <p id="libEmpty">The library is empty. Build an object and press <b>Add to library</b>.</p>
+    <ul id="libGrid"></ul>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+const $ = id => document.getElementById(id);
+let THREE, OrbitControls, TransformControls;
+try {
+  THREE = await import('three');
+  ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
+  ({ TransformControls } = await import('three/addons/controls/TransformControls.js'));
+} catch (e) { $('engineErr').hidden = false; throw e; }
+
+/* ================= the object: parts in millimetres, y up, base point at the origin ================= */
+const APP = 'exhibition-simulator-object', LIB_KEY = 'es-cad-library', CUR_KEY = 'es-cad-current';
+const SHAPES = {
+  box:    { name:'Box',      dims:[['w','Width'],['h','Height'],['d','Depth']],        def:{ w:600, h:600, d:600 } },
+  cyl:    { name:'Cylinder', dims:[['d','Diameter'],['h','Height']],                   def:{ d:400, h:800 } },
+  tube:   { name:'Tube',     dims:[['d','Diameter'],['t','Wall'],['h','Length']],      def:{ d:40, t:2, h:1000 } },
+  cone:   { name:'Cone',     dims:[['d','Base ⌀'],['dt','Top ⌀'],['h','Height']],      def:{ d:500, dt:0, h:700 } },
+  sphere: { name:'Sphere',   dims:[['d','Diameter']],                                  def:{ d:500 } },
+  wedge:  { name:'Wedge',    dims:[['w','Width'],['h','Height'],['d','Depth']],        def:{ w:600, h:400, d:600 } },
+};
+// what the Add bar offers: a shape with its starting size, name and finish
+const ADDS = [
+  { shape:'box',    name:'Box',      fin:'white' },
+  { shape:'box',    name:'Panel',    fin:'white', dims:{ w:1000, h:2000, d:19 } },
+  { shape:'cyl',    name:'Cylinder', fin:'white' },
+  { shape:'tube',   name:'Tube',     fin:'alu' },
+  { shape:'cone',   name:'Cone',     fin:'white' },
+  { shape:'sphere', name:'Sphere',   fin:'white' },
+  { shape:'wedge',  name:'Wedge',    fin:'white' },
+];
+const FIN = {
+  white:   { name:'White laminate', color:'#f1f0ec', r:.55, m:0 },
+  black:   { name:'Black',          color:'#222428', r:.45, m:0 },
+  alu:     { name:'Aluminium',      color:'#c8cdd2', r:.32, m:.55 },
+  oak:     { name:'Oak',            color:'#c49a6c', r:.72, m:0 },
+  glass:   { name:'Glass',          color:'#d4ebee', r:.05, m:0, o:.28 },
+  acrylic: { name:'Acrylic',        color:'#ffffff', r:.12, m:0, o:.6 },
+  fabric:  { name:'Fabric',         color:'#7b8188', r:.95, m:0 },
+};
+
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const r1 = v => Math.round(v * 10) / 10;
+const mm = v => Math.round(v).toLocaleString('en-GB') + ' mm';
+const fileSafe = s => (s || 'object').replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 80) || 'object';
+const RAD = Math.PI / 180;
+
+let doc = { id:uid(), name:'New object', parts:[] };
+let sel = [];             // ids of the selected parts
+let step = 10, snapOn = true, dimsOn = true, tfMode = 'translate';
+
+/* ================= scene ================= */
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setClearColor(0x2e333c);
+stage.insertBefore(renderer.domElement, stage.firstChild);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 5, 400000);
+camera.position.set(2600, 1900, 3600);
+
+// dark floor with a 100 mm grid and a heavier line every metre, painted as a tile so it takes light and shadow
+const FLOOR_SPAN = 60000;
+function floorTexture() {
+  const S = 1000, c = document.createElement('canvas'); c.width = c.height = S;
+  const x = c.getContext('2d');
+  x.fillStyle = '#2e333c'; x.fillRect(0, 0, S, S);
+  x.strokeStyle = '#363d47'; x.lineWidth = 2; x.beginPath();
+  for (let i = 1; i < 10; i++) { x.moveTo(i * 100, 0); x.lineTo(i * 100, S); x.moveTo(0, i * 100); x.lineTo(S, i * 100); }
+  x.stroke();
+  x.strokeStyle = '#4a5462'; x.lineWidth = 5; x.beginPath();
+  x.moveTo(2.5, 0); x.lineTo(2.5, S); x.moveTo(0, 2.5); x.lineTo(S, 2.5); x.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(FLOOR_SPAN / 1000, FLOOR_SPAN / 1000);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR_SPAN, FLOOR_SPAN), new THREE.MeshStandardMaterial({ map:floorTexture(), roughness:.97 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -0.5; floor.receiveShadow = true;
+scene.add(floor);
+// the base point: a pink cross on the floor
+const cross = new THREE.LineSegments(
+  new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-180, .5, 0), new THREE.Vector3(180, .5, 0), new THREE.Vector3(0, .5, -180), new THREE.Vector3(0, .5, 180)]),
+  new THREE.LineBasicMaterial({ color:0xff2cd4 }));
+scene.add(cross);
+
+scene.add(new THREE.HemisphereLight(0xdfe9f3, 0x6b7784, 1.25));
+const LIGHT_DIR = new THREE.Vector3(-2400, 2600, 1600).normalize();
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 2;
+scene.add(key, key.target);
+const fill = new THREE.DirectionalLight(0xc5d6e6, .7); fill.position.set(1800, 200, 2600); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffffff, .5); rim.position.set(700, 1200, -2400); scene.add(rim);
+
+const partsGrp = new THREE.Group(); scene.add(partsGrp);
+const meshes = new Map();   // id -> mesh
+
+// overall box of the object, as thin lines
+const boxLines = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)),
+  new THREE.LineBasicMaterial({ color:0x9aa6b4, transparent:true, opacity:.55 }));
+boxLines.visible = false; scene.add(boxLines);
+
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.screenSpacePanning = true;
+orbit.mouseButtons = { LEFT:THREE.MOUSE.ROTATE, MIDDLE:THREE.MOUSE.DOLLY, RIGHT:THREE.MOUSE.PAN };
+orbit.target.set(0, 500, 0);
+orbit.addEventListener('change', wake);
+orbit.addEventListener('start', () => setView(null));
+
+const tc = new TransformControls(camera, renderer.domElement);
+tc.setSize(.85);
+// only the three axis rings turn a part: the free ring and the trackball turn it in no clear direction
+for (const g of [tc._gizmo.gizmo.rotate, tc._gizmo.picker.rotate])
+  [...g.children].filter(h => h.name === 'E' || h.name === 'XYZE').forEach(h => g.remove(h));
+scene.add(tc);
+const pivot = new THREE.Object3D(); scene.add(pivot);
+
+/* ================= geometry and materials ================= */
+function geoOf(shape, D) {
+  const seg = 48;
+  switch (shape) {
+    case 'cyl':    return new THREE.CylinderGeometry(D.d / 2, D.d / 2, D.h, seg);
+    case 'cone':   return new THREE.CylinderGeometry(Math.max(0, D.dt) / 2, D.d / 2, D.h, seg);
+    case 'sphere': return new THREE.SphereGeometry(D.d / 2, seg, seg / 2);
+    case 'tube': {
+      const r = D.d / 2, t = Math.min(Math.max(.5, D.t), r);
+      const sh = new THREE.Shape(); sh.absarc(0, 0, r, 0, Math.PI * 2, false);
+      if (t < r - .1) { const h = new THREE.Path(); h.absarc(0, 0, r - t, 0, Math.PI * 2, true); sh.holes.push(h); }
+      const g = new THREE.ExtrudeGeometry(sh, { depth:D.h, bevelEnabled:false, curveSegments:seg });
+      g.translate(0, 0, -D.h / 2); g.rotateX(Math.PI / 2); return g;
+    }
+    case 'wedge': {
+      const sh = new THREE.Shape(); sh.moveTo(-D.d / 2, -D.h / 2); sh.lineTo(D.d / 2, -D.h / 2); sh.lineTo(-D.d / 2, D.h / 2); sh.closePath();
+      const g = new THREE.ExtrudeGeometry(sh, { depth:D.w, bevelEnabled:false });
+      g.translate(0, 0, -D.w / 2); g.rotateY(Math.PI / 2); return g;
+    }
+    default: return new THREE.BoxGeometry(D.w, D.h, D.d);
+  }
+}
+function matOf(p) {
+  const f = FIN[p.fin] || FIN.white, o = f.o || 0;
+  return new THREE.MeshStandardMaterial({ color:p.color || f.color, roughness:f.r, metalness:f.m,
+    transparent:!!o, opacity:o || 1, depthWrite:!o, side:o ? THREE.DoubleSide : THREE.FrontSide });
+}
+const edgeMat = new THREE.LineBasicMaterial({ color:0xff2cd4, depthTest:false, transparent:true });
+
+function place(m, p) {
+  m.position.set(p.pos[0], p.pos[1], p.pos[2]);
+  m.rotation.set(p.rot[0] * RAD, p.rot[1] * RAD, p.rot[2] * RAD);
+  m.scale.set(1, 1, 1);
+}
+function buildMesh(p) {
+  const m = new THREE.Mesh(geoOf(p.shape, p.dims), matOf(p));
+  m.castShadow = true; m.receiveShadow = true; m.userData.id = p.id;
+  const f = FIN[p.fin]; if (f && f.o) { m.castShadow = false; m.renderOrder = 1; }
+  place(m, p);
+  return m;
+}
+function dropMesh(id) {
+  const m = meshes.get(id); if (!m) return;
+  m.geometry.dispose(); m.material.dispose();
+  if (m.userData.edge) m.userData.edge.geometry.dispose();
+  partsGrp.remove(m); meshes.delete(id);
+}
+function rebuild(p) {
+  dropMesh(p.id);
+  const m = buildMesh(p); partsGrp.add(m); meshes.set(p.id, m);
+  if (sel.includes(p.id)) addEdge(m);
+  return m;
+}
+function syncAll() {
+  [...meshes.keys()].forEach(dropMesh);
+  doc.parts.forEach(rebuild);
+}
+function addEdge(m) {
+  if (m.userData.edge) { m.remove(m.userData.edge); m.userData.edge.geometry.dispose(); }
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 25), edgeMat);
+  e.renderOrder = 5; m.add(e); m.userData.edge = e;
+}
+function dropEdge(m) { if (m.userData.edge) { m.remove(m.userData.edge); m.userData.edge.geometry.dispose(); m.userData.edge = null; } }
+const partOf = id => doc.parts.find(p => p.id === id);
+
+function objBox() {
+  const b = new THREE.Box3();
+  meshes.forEach(m => { m.updateMatrixWorld(true); b.expandByObject(m, true); });
+  return b;
+}
+function meshBox(m) { m.updateMatrixWorld(true); return new THREE.Box3().setFromObject(m, true); }
+
+/* ================= rendering on demand ================= */
+let needs = false;
+function wake() { if (!needs) { needs = true; requestAnimationFrame(frame); } }
+function frame() { needs = false; renderer.render(scene, camera); placeDims(); }
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); wake();
+}
+new ResizeObserver(resize).observe(stage);
+tc.addEventListener('change', wake);
+
+/* ================= overall size, dimension tags, shadow ================= */
+const _v = new THREE.Vector3();
+let dimBox = new THREE.Box3();
+function refreshBox() {
+  dimBox = objBox();
+  const has = !dimBox.isEmpty();
+  if (has) {
+    const s = dimBox.getSize(new THREE.Vector3()), c = dimBox.getCenter(new THREE.Vector3());
+    boxLines.scale.set(Math.max(s.x, 1), Math.max(s.y, 1), Math.max(s.z, 1)); boxLines.position.copy(c);
+    $('objSize').textContent = `${Math.round(s.x).toLocaleString('en-GB')} × ${Math.round(s.y).toLocaleString('en-GB')} × ${Math.round(s.z).toLocaleString('en-GB')} mm`;
+    $('dW').querySelector('span').textContent = mm(s.x);
+    $('dH').querySelector('span').textContent = mm(s.y);
+    $('dD').querySelector('span').textContent = mm(s.z);
+    // the shadow camera follows the object
+    const R = Math.max(s.length() / 2 + 1500, 2000);
+    key.position.copy(c).addScaledVector(LIGHT_DIR, R * 2); key.target.position.copy(c);
+    const sc = key.shadow.camera; sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.near = 10; sc.far = R * 4; sc.updateProjectionMatrix();
+  } else $('objSize').textContent = '—';
+  boxLines.visible = has && dimsOn;
+  $('empty').hidden = has;
+  wake();
+}
+function placeDims() {
+  const show = dimsOn && !dimBox.isEmpty();
+  const w = stage.clientWidth, h = stage.clientHeight, b = dimBox;
+  const put = (el, x, y, z) => {
+    el.hidden = !show; if (!show) return;
+    _v.set(x, y, z).project(camera);
+    if (_v.z > 1) { el.hidden = true; return; }
+    el.style.transform = `translate(${(_v.x + 1) / 2 * w}px,${(1 - _v.y) / 2 * h}px) translate(-50%,-50%)`;
+  };
+  put($('dW'), (b.min.x + b.max.x) / 2, b.min.y, b.max.z);
+  put($('dH'), b.min.x, (b.min.y + b.max.y) / 2, b.max.z);
+  put($('dD'), b.max.x, b.min.y, (b.min.z + b.max.z) / 2);
+}
+
+/* ================= selection ================= */
+function setSel(ids) {
+  sel.forEach(id => { const m = meshes.get(id); if (m) dropEdge(m); });
+  sel = ids.filter(id => meshes.has(id));
+  sel.forEach(id => addEdge(meshes.get(id)));
+  attach(); panel(); wake();
+}
+function attach() {
+  if (!sel.length) { tc.detach(); return; }
+  if (sel.length === 1) { tc.attach(meshes.get(sel[0])); }
+  else {
+    const b = new THREE.Box3(); sel.forEach(id => b.union(meshBox(meshes.get(id))));
+    pivot.position.copy(b.getCenter(new THREE.Vector3())); pivot.rotation.set(0, 0, 0); pivot.scale.set(1, 1, 1);
+    pivot.updateMatrixWorld(true);
+    tc.attach(pivot);
+  }
+  applyTf();
+}
+function applyTf() {
+  // Resize works on one part at a time
+  let mode = tfMode;
+  if (mode === 'scale' && sel.length > 1) mode = 'translate';
+  tc.setMode(mode);
+  tc.setSpace(mode === 'translate' ? 'world' : 'local');
+  tc.setTranslationSnap(snapOn ? step : null);
+  tc.setRotationSnap(snapOn ? 15 * RAD : null);
+  document.querySelectorAll('[data-tf]').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.tf === tfMode));
+    b.disabled = b.dataset.tf === 'scale' && sel.length > 1;
+  });
+}
+
+// what each drag started from
+let dragStart = null;
+tc.addEventListener('dragging-changed', e => { orbit.enabled = !e.value; });
+tc.addEventListener('mouseDown', () => {
+  pivot.updateMatrixWorld(true);
+  dragStart = { pivotInv:pivot.matrixWorld.clone().invert(), mats:sel.map(id => meshes.get(id).matrix.clone()) };
+});
+tc.addEventListener('objectChange', () => {
+  if (sel.length > 1 && dragStart) {
+    pivot.updateMatrixWorld(true);
+    const d = pivot.matrixWorld.clone().multiply(dragStart.pivotInv), s = new THREE.Vector3();
+    sel.forEach((id, i) => { const m = meshes.get(id); new THREE.Matrix4().multiplyMatrices(d, dragStart.mats[i]).decompose(m.position, m.quaternion, s); });
+  }
+  refreshBox(); livePanel();
+});
+tc.addEventListener('mouseUp', () => {
+  sel.forEach(id => {
+    const m = meshes.get(id), p = partOf(id); if (!p) return;
+    if (tc.mode === 'scale') bakeScale(p, m.scale);
+    p.pos = [r1(m.position.x), r1(m.position.y), r1(m.position.z)];
+    p.rot = [r1(m.rotation.x / RAD), r1(m.rotation.y / RAD), r1(m.rotation.z / RAD)];
+    if (tc.mode === 'scale') rebuild(p);
+  });
+  if (sel.length === 1 && tc.mode === 'scale') tc.attach(meshes.get(sel[0]));
+  dragStart = null;
+  attach(); refreshBox(); panel(); commit();
+});
+function bakeScale(p, s) {
+  const q = v => Math.max(1, snapOn ? Math.max(step, Math.round(v / step) * step) : Math.round(v));
+  const most = (...a) => a.reduce((x, y) => Math.abs(y - 1) > Math.abs(x - 1) ? y : x, 1);
+  const D = p.dims;
+  if (p.shape === 'box' || p.shape === 'wedge') { D.w = q(D.w * s.x); D.h = q(D.h * s.y); D.d = q(D.d * s.z); }
+  else if (p.shape === 'sphere') { D.d = q(D.d * most(s.x, s.y, s.z)); }
+  else { const k = most(s.x, s.z); D.d = q(D.d * k); if ('dt' in D) D.dt = D.dt ? q(D.dt * k) : 0; D.h = q(D.h * s.y); }
+}
+
+// clicking: a short press selects, a drag orbits
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = { x:e.clientX, y:e.clientY, onGizmo:tc.axis !== null, b:e.button }; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || down.b !== 0 || down.onGizmo || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) { down = null; return; }
+  down = null;
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects([...meshes.values()], false)[0];
+  const id = hit && hit.object.userData.id;
+  if (e.shiftKey) { if (id) setSel(sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id]); }
+  else setSel(id ? [id] : []);
+});
+
+/* ================= history and autosave ================= */
+let hist = [], hi = -1;
+const snap = () => JSON.stringify({ id:doc.id, name:doc.name, parts:doc.parts });
+function commit() {
+  const s = snap(); if (hist[hi] === s) return;
+  hist = hist.slice(0, hi + 1); hist.push(s); if (hist.length > 200) hist.shift(); hi = hist.length - 1;
+  undoUi(); try { localStorage.setItem(CUR_KEY, s); } catch (e) {}
+}
+function restore(s) {
+  const d = JSON.parse(s); doc = { id:d.id, name:d.name, parts:d.parts };
+  const keep = sel.filter(id => doc.parts.some(p => p.id === id));
+  syncAll(); sel = []; setSel(keep); nameUi(); refreshBox(); undoUi();
+  try { localStorage.setItem(CUR_KEY, s); } catch (e) {}
+}
+function undo() { if (hi > 0) { hi--; restore(hist[hi]); } }
+function redo() { if (hi < hist.length - 1) { hi++; restore(hist[hi]); } }
+function undoUi() { $('bUndo').disabled = hi <= 0; $('bRedo').disabled = hi >= hist.length - 1; }
+
+/* ================= editing ================= */
+function addPart(a) {
+  const shape = a.shape, dims = { ...SHAPES[shape].def, ...(a.dims || {}) };
+  const p = { id:uid(), name:uniqueName(a.name), shape, dims, pos:[0, 0, 0], rot:[0, 0, 0], fin:a.fin, color:FIN[a.fin].color };
+  doc.parts.push(p);
+  const m = rebuild(p), b = meshBox(m), ob = objBoxExcept(p.id);
+  // stand it on the floor, beside what is already there
+  p.pos[1] = r1(-b.min.y);
+  if (!ob.isEmpty()) p.pos[0] = r1(Math.ceil((ob.max.x + (b.max.x - b.min.x) / 2 + 100) / 10) * 10);
+  place(m, p);
+  refreshBox(); setSel([p.id]); commit();
+}
+function objBoxExcept(id) { const b = new THREE.Box3(); meshes.forEach((m, k) => { if (k !== id) b.union(meshBox(m)); }); return b; }
+function uniqueName(base) {
+  const names = new Set(doc.parts.map(p => p.name));
+  if (!names.has(base)) return base;
+  for (let i = 2; ; i++) if (!names.has(`${base} ${i}`)) return `${base} ${i}`;
+}
+function duplicate() {
+  if (!sel.length) return;
+  const b = new THREE.Box3(); sel.forEach(id => b.union(meshBox(meshes.get(id))));
+  const dx = Math.ceil((b.max.x - b.min.x + 100) / 10) * 10, ids = [];
+  sel.forEach(id => {
+    const p = JSON.parse(JSON.stringify(partOf(id)));
+    p.id = uid(); p.name = uniqueName(p.name.replace(/ \d+$/, '')); p.pos[0] = r1(p.pos[0] + dx);
+    doc.parts.push(p); rebuild(p); ids.push(p.id);
+  });
+  refreshBox(); setSel(ids); commit();
+}
+function remove() {
+  if (!sel.length) return;
+  doc.parts = doc.parts.filter(p => !sel.includes(p.id));
+  sel.forEach(dropMesh); sel = []; setSel([]); refreshBox(); commit();
+}
+function moveAll(dx, dy, dz) {
+  doc.parts.forEach(p => { p.pos = [r1(p.pos[0] + dx), r1(p.pos[1] + dy), r1(p.pos[2] + dz)]; place(meshes.get(p.id), p); });
+  attach(); refreshBox(); panel(); commit();
+}
+function align(code) {
+  if (sel.length < 2) return;
+  const ax = 'xyz'.indexOf(code[0]), at = +code[1], A = 'xyz'[ax];
+  const ref = new THREE.Box3(); sel.forEach(id => ref.union(meshBox(meshes.get(id))));
+  const target = at === 0 ? ref.min[A] : at === 2 ? ref.max[A] : (ref.min[A] + ref.max[A]) / 2;
+  sel.forEach(id => {
+    const m = meshes.get(id), b = meshBox(m), p = partOf(id);
+    const cur = at === 0 ? b.min[A] : at === 2 ? b.max[A] : (b.min[A] + b.max[A]) / 2;
+    p.pos[ax] = r1(p.pos[ax] + target - cur); place(m, p);
+  });
+  attach(); refreshBox(); panel(); commit();
+}
+function setFinish(ids, fin) {
+  ids.forEach(id => { const p = partOf(id); if (!p) return; p.fin = fin; p.color = FIN[fin].color; rebuild(p); });
+  if (sel.length === 1) tc.attach(meshes.get(sel[0]));
+  panel(); wake(); commit();
+}
+function setColour(ids, c) {
+  ids.forEach(id => { const p = partOf(id); if (!p) return; p.color = c; const m = meshes.get(id); m.material.color.set(c); });
+  panel(); wake();
+}
+
+/* ================= side panel ================= */
+function swatches(box, ids) {
+  const p0 = partOf(ids[0]), same = ids.every(id => partOf(id).fin === p0.fin);
+  box.innerHTML = '';
+  Object.entries(FIN).forEach(([k, f]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.title = f.name;
+    b.style.background = f.o ? `linear-gradient(135deg, ${f.color}, rgba(255,255,255,.25))` : f.color;
+    b.setAttribute('aria-pressed', String(same && p0.fin === k));
+    b.addEventListener('click', () => setFinish(ids, k));
+    box.appendChild(b);
+  });
+  const l = document.createElement('label'); l.className = 'colour'; l.title = 'Colour';
+  l.style.background = p0.color;
+  const inp = document.createElement('input'); inp.type = 'color'; inp.value = p0.color;
+  inp.addEventListener('input', () => { setColour(ids, inp.value); l.style.background = inp.value; });
+  inp.addEventListener('change', commit);
+  l.appendChild(inp); box.appendChild(l);
+}
+function panel() {
+  const n = doc.parts.length;
+  $('objCount').textContent = n ? `${n} part${n === 1 ? '' : 's'}` : '';
+  $('listSec').hidden = !n;
+  const ul = $('partList'); ul.innerHTML = '';
+  doc.parts.forEach(p => {
+    const li = document.createElement('li'); li.className = sel.includes(p.id) ? 'on' : '';
+    const sw = document.createElement('i'); sw.style.background = p.color;
+    const nm = document.createElement('span'); nm.textContent = p.name;
+    const sz = document.createElement('small'); sz.textContent = SHAPES[p.shape].name;
+    li.append(sw, nm, sz);
+    li.addEventListener('click', e => setSel(e.shiftKey ? (sel.includes(p.id) ? sel.filter(x => x !== p.id) : [...sel, p.id]) : [p.id]));
+    ul.appendChild(li);
+  });
+  $('bDup').disabled = $('bDel').disabled = !sel.length;
+  $('partSec').hidden = sel.length !== 1;
+  $('multiSec').hidden = sel.length < 2;
+  if (sel.length === 1) {
+    const p = partOf(sel[0]);
+    $('pShape').textContent = SHAPES[p.shape].name;
+    $('pName').value = p.name;
+    const box = $('pDims'); box.innerHTML = '';
+    SHAPES[p.shape].dims.forEach(([k, lab]) => {
+      const l = document.createElement('label'), s = document.createElement('span'), i = document.createElement('input');
+      s.textContent = lab; i.type = 'number'; i.min = k === 'dt' ? 0 : 1; i.step = 1; i.value = p.dims[k];
+      i.addEventListener('change', () => {
+        let v = parseFloat(i.value); const lo = k === 'dt' ? 0 : 1;
+        if (!isFinite(v)) { i.value = p.dims[k]; return; }
+        v = Math.max(lo, r1(v)); p.dims[k] = v; i.value = v;
+        rebuild(p); tc.attach(meshes.get(p.id)); refreshBox(); commit();
+      });
+      l.append(s, i); box.appendChild(l);
+    });
+    livePanel();
+    swatches($('pFin'), [p.id]);
+    $('pFinName').textContent = (FIN[p.fin] || FIN.white).name + (p.color.toLowerCase() !== (FIN[p.fin] || FIN.white).color ? ' · own colour' : '');
+  }
+  if (sel.length > 1) { $('mCount').textContent = `${sel.length} parts`; swatches($('mFin'), sel); }
+}
+function livePanel() {
+  if (sel.length !== 1) return;
+  const m = meshes.get(sel[0]);
+  document.querySelectorAll('#partSec input[data-k]').forEach(i => {
+    if (document.activeElement === i) return;
+    const v = i.dataset.k === 'pos' ? m.position.getComponent(+i.dataset.i) : m.rotation.toArray()[+i.dataset.i] / RAD;
+    i.value = r1(v);
+  });
+}
+document.querySelectorAll('#partSec input[data-k]').forEach(i => i.addEventListener('change', () => {
+  const p = partOf(sel[0]); if (!p) return;
+  const v = parseFloat(i.value); if (!isFinite(v)) { livePanel(); return; }
+  p[i.dataset.k][+i.dataset.i] = r1(v);
+  place(meshes.get(p.id), p); attach(); refreshBox(); commit();
+}));
+$('pName').addEventListener('change', () => {
+  const p = partOf(sel[0]); if (!p) return;
+  p.name = $('pName').value.trim() || SHAPES[p.shape].name; panel(); commit();
+});
+document.querySelectorAll('[data-al]').forEach(b => b.addEventListener('click', () => align(b.dataset.al)));
+document.querySelectorAll('#stepSel [data-step]').forEach(b => b.addEventListener('click', () => {
+  step = +b.dataset.step;
+  document.querySelectorAll('#stepSel [data-step]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  applyTf();
+}));
+$('bFloor').addEventListener('click', () => { const b = objBox(); if (!b.isEmpty()) moveAll(0, -b.min.y, 0); });
+$('bCentre').addEventListener('click', () => {
+  const b = objBox(); if (b.isEmpty()) return;
+  moveAll(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
+});
+
+/* ================= views ================= */
+const VIEWS = { overview:[1, .72, 1.35], front:[0, 0, 1], side:[1, 0, 0], top:[0, 1, .0001] };
+function setView(v) { document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v))); }
+function frameView(dir) {
+  const b = objBox();
+  if (b.isEmpty()) b.set(new THREE.Vector3(-600, 0, -600), new THREE.Vector3(600, 1200, 600));
+  const c = b.getCenter(new THREE.Vector3()), r = b.getSize(new THREE.Vector3()).length() / 2 + 150;
+  const fit = Math.min(camera.fov, camera.fov * camera.aspect) * RAD / 2;
+  const dist = r / Math.sin(fit) * 1.08;
+  camera.position.copy(c).addScaledVector(dir.clone().normalize(), dist);
+  camera.near = Math.max(1, dist / 200); camera.far = dist * 60 + 60000; camera.updateProjectionMatrix();
+  orbit.target.copy(c); orbit.update(); wake();
+}
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+  frameView(new THREE.Vector3(...VIEWS[b.dataset.view])); setView(b.dataset.view);
+}));
+
+/* ================= files and library ================= */
+function fileData() {
+  const b = objBox(), s = b.isEmpty() ? new THREE.Vector3() : b.getSize(new THREE.Vector3());
+  return { app:APP, version:1, units:'mm', id:doc.id, name:doc.name, saved:new Date().toISOString(),
+    size:[Math.round(s.x), Math.round(s.y), Math.round(s.z)], parts:doc.parts };
+}
+function save() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(fileData(), null, 1)], { type:'application/json' }));
+  a.download = fileSafe(doc.name) + '.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast('Object saved.');
+}
+function cleanParts(list) {
+  if (!Array.isArray(list)) return null;
+  const out = [];
+  for (const p of list) {
+    if (!p || !SHAPES[p.shape]) continue;
+    const dims = {};
+    for (const [k] of SHAPES[p.shape].dims) { const v = +(p.dims || {})[k]; dims[k] = isFinite(v) ? Math.max(k === 'dt' ? 0 : 1, v) : SHAPES[p.shape].def[k]; }
+    const v3 = a => Array.isArray(a) && a.length === 3 && a.every(x => isFinite(+x)) ? a.map(Number) : [0, 0, 0];
+    const fin = FIN[p.fin] ? p.fin : 'white';
+    out.push({ id:typeof p.id === 'string' ? p.id : uid(), name:String(p.name || SHAPES[p.shape].name).slice(0, 60), shape:p.shape, dims,
+      pos:v3(p.pos), rot:v3(p.rot), fin, color:/^#[0-9a-f]{6}$/i.test(p.color) ? p.color : FIN[fin].color });
+  }
+  return out;
+}
+function load(d, fit = true) {
+  const parts = cleanParts(d && d.parts);
+  if (!parts) return false;
+  doc = { id:typeof d.id === 'string' ? d.id : uid(), name:String(d.name || 'Object').slice(0, 80), parts };
+  syncAll(); sel = []; setSel([]); nameUi(); refreshBox(); commit();
+  if (fit) { frameView(new THREE.Vector3(...VIEWS.overview)); setView('overview'); }
+  return true;
+}
+$('fileIn').addEventListener('change', async () => {
+  const f = $('fileIn').files[0]; $('fileIn').value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.app !== APP) { toast('This file is not an object from CAD mode.'); return; }
+    load(d); toast(`Opened ${doc.name}.`);
+  } catch (e) { toast('The file could not be read.'); }
+});
+
+function readLib() { try { const l = JSON.parse(localStorage.getItem(LIB_KEY)); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function writeLib(l) { try { localStorage.setItem(LIB_KEY, JSON.stringify(l)); return true; } catch (e) { toast('The library is full: delete an object first.'); return false; } }
+const thumbR = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
+function thumbnail(w = 320, h = 240) {
+  thumbR.setPixelRatio(1); thumbR.setSize(w, h); thumbR.setClearColor(0x2f3136); thumbR.shadowMap.enabled = true;
+  const b = objBox(); if (b.isEmpty()) return '';
+  const cam = new THREE.PerspectiveCamera(30, w / h, 1, 400000), c = b.getCenter(new THREE.Vector3());
+  const r = b.getSize(new THREE.Vector3()).length() / 2;
+  cam.position.copy(c).addScaledVector(new THREE.Vector3(...VIEWS.overview).normalize(), r / Math.sin(15 * RAD) * 1.02);
+  cam.lookAt(c);
+  const hide = [tc, boxLines, cross, ...sel.map(id => meshes.get(id).userData.edge).filter(Boolean)];
+  hide.forEach(o => { o.userData.wasVis = o.visible; o.visible = false; });
+  thumbR.render(scene, cam);
+  hide.forEach(o => { o.visible = o.userData.wasVis; });
+  return thumbR.domElement.toDataURL('image/jpeg', .82);
+}
+function addToLib() {
+  if (!doc.parts.length) { toast('Add some parts first.'); return; }
+  const item = { ...fileData(), thumb:thumbnail() }, lib = readLib(), i = lib.findIndex(x => x.id === doc.id);
+  if (i >= 0) lib[i] = item; else lib.unshift(item);
+  if (writeLib(lib)) toast(i >= 0 ? `${doc.name} updated in the library.` : `${doc.name} added to the library.`);
+  if (!$('libOv').hidden) libUi();
+}
+function libUi() {
+  const lib = readLib(), ul = $('libGrid'); ul.innerHTML = '';
+  $('libEmpty').hidden = lib.length > 0;
+  $('libSub').textContent = lib.length ? `${lib.length} object${lib.length === 1 ? '' : 's'} kept in this browser` : '';
+  lib.forEach(it => {
+    const li = document.createElement('li'); if (it.id === doc.id) li.className = 'cur';
+    const th = document.createElement('div'); th.className = 'th'; if (it.thumb) th.style.backgroundImage = `url(${it.thumb})`;
+    const tx = document.createElement('div'); tx.className = 'tx';
+    const b = document.createElement('b'); b.textContent = it.name;
+    const s = document.createElement('small'); s.textContent = (it.size || []).map(v => Math.round(v).toLocaleString('en-GB')).join(' × ') + ' mm';
+    tx.append(b, s);
+    const ac = document.createElement('div'); ac.className = 'ac';
+    const op = document.createElement('button'); op.type = 'button'; op.textContent = 'Open';
+    op.addEventListener('click', () => { load(it); $('libOv').hidden = true; $('bLib').setAttribute('aria-expanded', 'false'); toast(`Opened ${it.name}.`); });
+    const fl = document.createElement('button'); fl.type = 'button'; fl.textContent = 'Save file';
+    fl.addEventListener('click', () => {
+      const { thumb, ...data } = it, a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type:'application/json' }));
+      a.download = fileSafe(it.name) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    });
+    const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Delete'; del.className = 'del';
+    del.addEventListener('click', () => {
+      if (!confirm(`Delete "${it.name}" from the library? This cannot be undone.`)) return;
+      writeLib(readLib().filter(x => x.id !== it.id)); libUi();
+    });
+    ac.append(op, fl, del);
+    li.append(th, tx, ac); ul.appendChild(li);
+  });
+}
+
+/* ================= Add bar, with pictures of each shape ================= */
+(function trayPictures() {
+  const S = 208, cam = new THREE.PerspectiveCamera(30, 1, 1, 100000), tscene = new THREE.Scene();
+  tscene.add(new THREE.HemisphereLight(0xffffff, 0x6b7784, 2.2));
+  const dl = new THREE.DirectionalLight(0xffffff, 2.4); dl.position.set(-2, 3, 2.2); tscene.add(dl);
+  thumbR.setPixelRatio(1); thumbR.setSize(S, S); thumbR.setClearColor(0x2f3136);
+  ADDS.forEach(a => {
+    const p = { shape:a.shape, dims:{ ...SHAPES[a.shape].def, ...(a.dims || {}) }, pos:[0, 0, 0], rot:[0, 0, 0], fin:a.fin, color:a.fin === 'alu' ? '#d5dade' : '#e4e7ea' };
+    const m = buildMesh(p); tscene.add(m);
+    const b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3()), r = b.getSize(new THREE.Vector3()).length() / 2;
+    cam.position.copy(c).addScaledVector(new THREE.Vector3(1, .8, 1.5).normalize(), r / Math.sin(15 * RAD) * 1.05); cam.lookAt(c);
+    thumbR.render(tscene, cam);
+    const url = thumbR.domElement.toDataURL('image/png');
+    tscene.remove(m); m.geometry.dispose(); m.material.dispose();
+    const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'dslot';
+    const d = p.dims, sz = SHAPES[a.shape].dims.map(([k]) => d[k]).join(' × ');
+    bt.title = `Add a ${a.name.toLowerCase()} (${sz} mm)`;
+    const im = document.createElement('span'); im.className = 'im'; im.style.backgroundImage = `url(${url})`;
+    bt.append(im, a.name);
+    bt.addEventListener('click', () => addPart(a));
+    $('dList').appendChild(bt);
+  });
+})();
+
+/* ================= ribbon ================= */
+function toast(t) {
+  const el = $('toast'); el.textContent = t; el.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2600);
+}
+function nameUi() { $('projTitle').textContent = doc.name; document.title = `${doc.name} · ES CAD mode`; }
+$('projTitle').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } if (e.key === 'Escape') { e.target.textContent = doc.name; e.target.blur(); } });
+$('projTitle').addEventListener('blur', () => {
+  const t = $('projTitle').textContent.trim().slice(0, 80);
+  if (t && t !== doc.name) { doc.name = t; commit(); }
+  nameUi();
+});
+$('spaceBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  const m = $('spaceMenu'), open = m.hidden;
+  if (open) { const r = $('spaceBtn').getBoundingClientRect(); m.style.left = r.left + 'px'; m.style.top = (r.bottom + 6) + 'px'; }
+  m.hidden = !open; $('spaceBtn').setAttribute('aria-expanded', String(open));
+});
+addEventListener('click', e => { if (!$('spaceMenu').hidden && !$('spaceMenu').contains(e.target)) { $('spaceMenu').hidden = true; $('spaceBtn').setAttribute('aria-expanded', 'false'); } });
+$('bNew').addEventListener('click', () => {
+  if (!doc.parts.length && doc.name === 'New object') return;
+  doc = { id:uid(), name:'New object', parts:[] }; syncAll(); sel = []; setSel([]); nameUi(); refreshBox(); commit();
+  toast('New object. Undo brings the last one back.');
+});
+$('bSave').addEventListener('click', save);
+$('bOpen').addEventListener('click', () => $('fileIn').click());
+$('bUndo').addEventListener('click', undo);
+$('bRedo').addEventListener('click', redo);
+$('bDup').addEventListener('click', duplicate);
+$('bDel').addEventListener('click', remove);
+document.querySelectorAll('[data-tf]').forEach(b => b.addEventListener('click', () => { tfMode = b.dataset.tf; applyTf(); wake(); }));
+$('bDims').addEventListener('click', () => { dimsOn = !dimsOn; $('bDims').setAttribute('aria-pressed', String(dimsOn)); refreshBox(); });
+$('bSnap').addEventListener('click', () => { snapOn = !snapOn; $('bSnap').setAttribute('aria-pressed', String(snapOn)); applyTf(); });
+$('bLibAdd').addEventListener('click', addToLib);
+$('bLib').addEventListener('click', () => { libUi(); $('libOv').hidden = false; $('bLib').setAttribute('aria-expanded', 'true'); });
+$('libClose').addEventListener('click', () => { $('libOv').hidden = true; $('bLib').setAttribute('aria-expanded', 'false'); });
+$('helpBtn').addEventListener('click', () => { $('helpBox').hidden = false; $('helpBtn').setAttribute('aria-expanded', 'true'); });
+$('helpBox').querySelector('.lbclose').addEventListener('click', () => { $('helpBox').hidden = true; $('helpBtn').setAttribute('aria-expanded', 'false'); });
+document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.querySelector('.lbclose').click(); }));
+$('fsBtn').addEventListener('click', () => { document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen && stage.requestFullscreen(); });
+
+addEventListener('keydown', e => {
+  const typing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable;
+  const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.ov').forEach(o => { if (!o.hidden) o.querySelector('.lbclose').click(); });
+    if (!typing) setSel([]);
+    return;
+  }
+  if (mod && k === 's') { e.preventDefault(); save(); return; }
+  if (mod && k === 'o') { e.preventDefault(); $('fileIn').click(); return; }
+  if (typing) return;
+  if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && k === 'y') { e.preventDefault(); redo(); return; }
+  if (mod && k === 'd') { e.preventDefault(); duplicate(); return; }
+  if (mod && k === 'a') { e.preventDefault(); setSel(doc.parts.map(p => p.id)); return; }
+  if (mod) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(); return; }
+  if (k === 'w') { tfMode = 'translate'; applyTf(); wake(); }
+  else if (k === 'e') { tfMode = 'rotate'; applyTf(); wake(); }
+  else if (k === 'r') { tfMode = 'scale'; applyTf(); wake(); }
+  else if (k === 'f') { const d = camera.position.clone().sub(orbit.target); frameView(d); }
+});
+
+/* ================= start ================= */
+let start = null;
+try { start = JSON.parse(localStorage.getItem(CUR_KEY)); } catch (e) {}
+if (!(start && load(start, false))) { nameUi(); refreshBox(); commit(); }
+panel(); applyTf(); resize();
+frameView(new THREE.Vector3(...VIEWS.overview));
+</script>
+</body>
+</html>

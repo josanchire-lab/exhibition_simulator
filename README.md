@@ -2,7 +2,22 @@
 
 A 3D simulator for exhibition layouts built from Aluvision aluminium frames and glass
 showcases, drawn in millimetres at real size. It is one self-contained HTML file:
-open `index.html` in a browser and everything runs locally, with no build and no server.
+open `standard.html` in a browser and everything runs locally, with no build and no server.
+
+## The spaces
+
+The simulator is one of four spaces. Each one is a self-contained HTML file, and they
+open each other with relative links, so the whole folder works from a server or straight
+from disk.
+
+| File | Space |
+|---|---|
+| `index.html` | ES Home, the entry page that lists the spaces |
+| `standard.html` | ES Basic, panels and showcases (the simulator described below) |
+| `cafeteria.html` | ES Cafeteria JL, the cafeteria corridor |
+| `atrium.html` | ES Atrium, the Justus Lipsius atrium |
+
+The rest of this README describes ES Basic.
 
 ## What it does
 
