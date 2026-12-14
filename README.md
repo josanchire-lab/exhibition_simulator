@@ -14,8 +14,8 @@ from disk.
 |---|---|
 | `index.html` | ES Home, the entry page that lists the spaces |
 | `standard.html` | ES Basic, panels and showcases (the simulator described below) |
-| `cafeteria.html` | ES Cafeteria JL, the cafeteria corridor |
-| `atrium.html` | ES Atrium, the Justus Lipsius atrium |
+| `cafeteria.html` | ES Cafeteria, the cafeteria corridor |
+| `atrium.html` | ES Atrium, the atrium (disabled in online mode for now) |
 
 The rest of this README describes ES Basic.
 

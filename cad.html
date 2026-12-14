@@ -68,6 +68,8 @@ button[disabled]{opacity:.45;cursor:default}
 #spaceMenu[hidden]{display:none}
 #spaceMenu .sp{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:7px;color:#e8e9ec;text-decoration:none;font-size:13px}
 #spaceMenu .sp b{font-weight:500}
+#spaceMenu .sp.off{color:#7d838c;cursor:default;background:none}
+#spaceMenu .sp.off small{font-size:11px;color:#7d838c}
 #spaceMenu a.sp:hover{background:#34363c}
 #spaceMenu .sp.cur{border-left:2px solid var(--pink);border-radius:0 7px 7px 0;cursor:default}
 
@@ -188,7 +190,7 @@ input[type=number]:focus,input[type=text]:focus{border-color:var(--accent)}
         <span class="sp cur" role="menuitem" aria-current="page"><b>CAD mode</b></span>
         <a class="sp" role="menuitem" href="standard.html" target="_blank" rel="noopener"><b>Basic</b></a>
         <a class="sp" role="menuitem" href="cafeteria.html" target="_blank" rel="noopener"><b>Cafeteria</b></a>
-        <a class="sp" role="menuitem" href="atrium.html" target="_blank" rel="noopener"><b>Atrium</b></a>
+        <span class="sp off" role="menuitem" aria-disabled="true"><b>Atrium</b><small>Disabled in online mode</small></span>
         <a class="sp" role="menuitem" href="index.html" target="_blank" rel="noopener"><b>Home</b></a>
       </div>
     <div class="grp"><div class="row">
