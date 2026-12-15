@@ -130,10 +130,10 @@ input[type=number]:focus,input[type=text]:focus{border-color:var(--accent)}
 .seg button{padding:6px 2px;font-size:11.5px;letter-spacing:0;border-radius:5px}
 .btn2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}
 .btn2 button{padding:8px 4px;font-size:11.5px;letter-spacing:0}
-.sw{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
-.sw button{width:26px;height:26px;min-width:0;padding:0;border-radius:50%;border:2px solid #3a3d44}
+.sw{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.sw button{width:24px;height:24px;min-width:0;padding:0;border-radius:50%;border:2px solid #3a3d44}
 .sw button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 1px #000;background:inherit}
-.sw .colour{position:relative;width:26px;height:26px;border-radius:50%;border:2px solid #3a3d44;overflow:hidden;cursor:pointer}
+.sw .colour{position:relative;width:24px;height:24px;border-radius:50%;border:2px solid #3a3d44;overflow:hidden;cursor:pointer}
 .sw .colour input{position:absolute;inset:-4px;width:40px;height:40px;border:0;padding:0;opacity:0;cursor:pointer}
 .sw .colour::after{content:'+';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:600 14px Roboto;text-shadow:0 0 3px #000;pointer-events:none}
 .finname{font-size:11.5px;color:var(--muted);margin:7px 0 0}
@@ -406,7 +406,7 @@ button.wide{width:100%;margin-top:10px;padding:7px 8px;font-size:11.5px;letter-s
       <li><b>Add parts.</b> Click a shape in the bar on the left: box, panel, cylinder, tube, cone, sphere or wedge. It lands on the floor, next to what is already there.</li>
       <li><b>Draw your own.</b> <b>Draw</b> opens a flat drawing board with a grid in millimetres. Draw closed shapes with lines and curves (click for a sharp point, drag for a curve), rectangles, circles and polygons; a shape inside another becomes a hole. Choose whether the part stands up, lies flat with a thickness, is a <b>raised panel</b> (draw on the floor the line it follows, straight or curved, and give it a height), or is <b>turned</b>: half a profile drawn beside the axis turns round it, for vases, columns or round bases. Then press <b>Create part</b>. <b>Edit shape</b>, in the panel, opens it again.</li>
       <li><b>Size and place them.</b> Click a part to select it. Type its size, position and rotation in millimetres and degrees in the panel on the right, or drag the handles: <b>Move</b> (W), <b>Rotate</b> (E) and <b>Resize</b> (R). With <b>Snap</b> on, parts move in the step chosen in the Object panel and turn in 15° steps.</li>
-      <li><b>Finish.</b> Each part has a finish (white, black, aluminium, oak, glass, acrylic or fabric) and a colour you can change with the <b>+</b> swatch.</li>
+      <li><b>Finish.</b> Each part has a finish (white, black, aluminium, oak, light wood, glass, acrylic or fabric) and a colour you can change with the <b>+</b> swatch.</li>
       <li><b>Several parts.</b> Shift-click, or Ctrl/⌘+A, to select several. Move or turn them together, line them up with the buttons in the Selection panel, or give them all the same finish. <b>Duplicate</b> (Ctrl/⌘+D) and <b>Delete</b> (Del) work on the whole selection.</li>
       <li><b>Base point.</b> The pink cross on the floor is the object's base point: the spaces place the object by it. <b>Centre on base</b> puts the object on it, standing on the floor.</li>
       <li><b>Keep it.</b> <b>Save</b> and <b>Open</b> keep the object in a file. <b>Add to library</b> keeps it in this browser, with a picture, so the spaces can use it; <b>Library</b> lists them. Undo and Redo step back and forth (Ctrl/⌘+Z).</li>
@@ -467,6 +467,7 @@ const FIN = {
   black:   { name:'Black',          color:'#222428', r:.45, m:0 },
   alu:     { name:'Aluminium',      color:'#c8cdd2', r:.32, m:.55 },
   oak:     { name:'Oak',            color:'#c49a6c', r:.72, m:0 },
+  light:   { name:'Light wood',     color:'#e6cfa6', r:.7, m:0 },
   glass:   { name:'Glass',          color:'#d4ebee', r:.05, m:0, o:.28 },
   acrylic: { name:'Acrylic',        color:'#ffffff', r:.12, m:0, o:.6 },
   fabric:  { name:'Fabric',         color:'#7b8188', r:.95, m:0 },
@@ -621,9 +622,34 @@ function geoOf(shape, D, P, O) {
     default: return new THREE.BoxGeometry(D.w, D.h, D.d);
   }
 }
+
+// light wood: a grain drawn once on a canvas (white, so the finish colour tints it), laid on the faces by box projection
+let _woodT=null;
+function woodTex(){ if(_woodT) return _woodT;
+  const S=1024, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); let s=11;
+  const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  g.fillStyle='#fff'; g.fillRect(0,0,S,S);
+  // broad soft bands of a slightly darker tone
+  for(let i=0;i<10;i++){ const y=rnd()*S, h=30+rnd()*90; for(const d of [-S,0,S]){ const gr=g.createLinearGradient(0,y+d-h,0,y+d+h);
+    gr.addColorStop(0,'rgba(170,120,70,0)'); gr.addColorStop(.5,`rgba(170,120,70,${.05+rnd()*.06})`); gr.addColorStop(1,'rgba(170,120,70,0)'); g.fillStyle=gr; g.fillRect(0,y+d-h,S,2*h); } }
+  // the grain: long wavy lines that meet themselves at the edges, so the picture tiles
+  for(let i=0;i<170;i++){ const y0=rnd()*S, a=.05+rnd()*.16, w=.5+rnd()*1.8, amp=2+rnd()*9, k=(1+Math.floor(rnd()*2))*2*Math.PI/S, ph=rnd()*6.283;
+    g.strokeStyle=`rgba(125,80,38,${a})`; g.lineWidth=w;
+    for(const d of [-S,0,S]){ g.beginPath(); for(let x=0;x<=S;x+=8){ const y=y0+d+amp*Math.sin(x*k+ph)+2.5*Math.sin(x*k*3+ph*1.7); x?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); } }
+  // fine pores
+  for(let i=0;i<5000;i++){ const x=rnd()*S, y=rnd()*S; g.fillStyle=`rgba(110,70,35,${.04+rnd()*.08})`; g.fillRect(x,y,4+rnd()*14,1); }
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; t.colorSpace=THREE.SRGBColorSpace;
+  return _woodT=t; }
+// texture co-ordinates from the position: the grain runs up the sides and along x on top; one picture covers `tile`
+function woodUV(geo,tile){ if(geo.index){ const g2=geo.toNonIndexed(); geo.dispose(); geo=g2; } if(!geo.attributes.normal) geo.computeVertexNormals();
+  const p=geo.attributes.position, n=geo.attributes.normal, uv=new Float32Array(p.count*2);
+  for(let i=0;i<p.count;i++){ const ax=Math.abs(n.getX(i)), ay=Math.abs(n.getY(i)), az=Math.abs(n.getZ(i)), x=p.getX(i), y=p.getY(i), z=p.getZ(i);
+    let u, v; if(ay>=ax&&ay>=az){ u=x; v=z; } else if(ax>=az){ u=y; v=z; } else { u=y; v=x; }
+    uv[2*i]=u/tile; uv[2*i+1]=v/tile; }
+  geo.setAttribute('uv',new THREE.BufferAttribute(uv,2)); return geo; }
 function matOf(p) {
   const f = FIN[p.fin] || FIN.white, o = f.o || 0;
-  return new THREE.MeshStandardMaterial({ color:p.color || f.color, roughness:f.r, metalness:f.m,
+  return new THREE.MeshStandardMaterial({ color:p.color || f.color, roughness:f.r, metalness:f.m, map:p.fin === 'light' ? woodTex() : null,
     transparent:!!o, opacity:o || 1, depthWrite:!o, side:o ? THREE.DoubleSide : THREE.FrontSide });
 }
 const edgeMat = new THREE.LineBasicMaterial({ color:0xff2cd4, depthTest:false, transparent:true });
@@ -634,7 +660,8 @@ function place(m, p) {
   m.scale.set(1, 1, 1);
 }
 function buildMesh(p) {
-  const m = new THREE.Mesh(geoOf(p.shape, p.dims, p.prof, p.open), matOf(p));
+  let geo = geoOf(p.shape, p.dims, p.prof, p.open); if (p.fin === 'light') geo = woodUV(geo, 900);
+  const m = new THREE.Mesh(geo, matOf(p));
   m.castShadow = true; m.receiveShadow = true; m.userData.id = p.id;
   const f = FIN[p.fin]; if (f && f.o) { m.castShadow = false; m.renderOrder = 1; }
   place(m, p);
@@ -834,13 +861,14 @@ function redo() { if (hi < hist.length - 1) { hi++; restore(hist[hi]); } }
 function undoUi() { $('bUndo').disabled = hi <= 0; $('bRedo').disabled = hi >= hist.length - 1; }
 
 /* ================= editing ================= */
-function addPart(a) {
+function addPart(a, at) {
   const shape = a.shape, dims = { ...SHAPES[shape].def, ...(a.dims || {}) };
   const p = { id:uid(), name:uniqueName(a.name), shape, dims, pos:[0, 0, 0], rot:[0, 0, 0], fin:a.fin, color:FIN[a.fin].color };
   doc.parts.push(p);
   const m = rebuild(p), b = meshBox(m), ob = objBoxExcept(p.id);
-  // stand it on the floor, beside what is already there
+  // stand it on the floor: where it was dropped, or beside what is already there
   p.pos[1] = r1(-b.min.y);
+  if (at) { p.pos[0] = at[0]; p.pos[2] = at[1]; place(m, p); refreshBox(); setSel([p.id]); return p; }
   if (!ob.isEmpty()) p.pos[0] = r1(Math.ceil((ob.max.x + (b.max.x - b.min.x) / 2 + 100) / 10) * 10);
   place(m, p);
   refreshBox(); setSel([p.id]); commit();
@@ -1182,10 +1210,42 @@ function libUi() {
     bt.title = `Add a ${a.name.toLowerCase()} (${sz} mm)`;
     const im = document.createElement('span'); im.className = 'im'; im.style.backgroundImage = `url(${url})`;
     bt.append(im, a.name);
-    bt.addEventListener('click', () => addPart(a));
+    bt.addEventListener('click', () => { if (bt.dataset.dragged) { delete bt.dataset.dragged; return; } addPart(a); });
+    trayDrag(bt, a);
     $('dList').appendChild(bt);
   });
 })();
+// drag a shape from the bar into the view: it appears on the floor under the pointer and follows it
+function trayDrag(bt, a) {
+  bt.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    TD.d = { a, bt, x0:e.clientX, y0:e.clientY, moved:false, p:null };
+    TD.ghost.style.backgroundImage = bt.querySelector('.im').style.backgroundImage; e.preventDefault();
+  });
+}
+const TD = { d:null, ghost:document.createElement('div'), plane:new THREE.Plane(new THREE.Vector3(0, 1, 0), 0) };
+TD.ghost.style.cssText = 'position:fixed;z-index:95;width:84px;height:84px;border-radius:8px;border:1px solid #39ff14;background:#2f3136 center/92% no-repeat;pointer-events:none;opacity:.9;transform:translate(-50%,-50%);display:none;box-shadow:0 6px 18px rgba(0,0,0,.5)';
+document.body.appendChild(TD.ghost);
+addEventListener('pointermove', e => {
+  const d = TD.d; if (!d) return;
+  if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 6) return;
+  d.moved = true;
+  const r = renderer.domElement.getBoundingClientRect(), tr = $('dTray').getBoundingClientRect();
+  const over = e.clientX > tr.right && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  const q = new THREE.Vector3();
+  if (over) { ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ptr, camera); }
+  if (over && ray.ray.intersectPlane(TD.plane, q)) {
+    const g = v => snapOn ? Math.round(v / step) * step : r1(v), at = [g(q.x), g(q.z)];
+    if (!d.p) { d.p = addPart(d.a, at); TD.ghost.style.display = 'none'; }
+    else { d.p.pos[0] = at[0]; d.p.pos[2] = at[1]; place(meshes.get(d.p.id), d.p); attach(); refreshBox(); livePanel(); wake(); }
+  }
+  if (!d.p) { TD.ghost.style.display = 'block'; TD.ghost.style.left = e.clientX + 'px'; TD.ghost.style.top = e.clientY + 'px'; }
+});
+addEventListener('pointerup', () => {
+  const d = TD.d; TD.d = null; TD.ghost.style.display = 'none'; if (!d || !d.moved) return;   // a plain click adds it as before
+  d.bt.dataset.dragged = '1'; setTimeout(() => { delete d.bt.dataset.dragged; }, 0);
+  if (d.p) { panel(); commit(); }
+});
 
 
 /* ================= Draw mode: outlines drawn in a plane, given a thickness ================= */

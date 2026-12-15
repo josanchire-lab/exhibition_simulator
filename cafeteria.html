@@ -2696,11 +2696,36 @@ function bookBase(x,z,self){ let y=0;
   return y; }
 function placeBook(g){ if(g.userData.obj.type==='book') g.position.y=bookBase(g.position.x,g.position.z,g); }
 // objects designed in CAD mode: parts in mm, y up, base point at the origin on the floor
-const CAD_FIN={white:['#f1f0ec',.55,0],black:['#222428',.45,0],alu:['#c8cdd2',.32,.55],oak:['#c49a6c',.72,0],glass:['#d4ebee',.05,0,.28],acrylic:['#ffffff',.12,0,.6],fabric:['#7b8188',.95,0]};
+const CAD_FIN={white:['#f1f0ec',.55,0],black:['#222428',.45,0],alu:['#c8cdd2',.32,.55],oak:['#c49a6c',.72,0],light:['#e6cfa6',.7,0],glass:['#d4ebee',.05,0,.28],acrylic:['#ffffff',.12,0,.6],fabric:['#7b8188',.95,0]};
 const CAD_DIMS={box:['w','h','d'],cyl:['d','h'],tube:['d','t','h'],cone:['d','dt','h'],sphere:['d'],wedge:['w','h','d'],extrude:['w','h','t'],revolve:['d','h']};
+
+// light wood: a grain drawn once on a canvas (white, so the finish colour tints it), laid on the faces by box projection
+let _woodT=null;
+function woodTex(){ if(_woodT) return _woodT;
+  const S=1024, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); let s=11;
+  const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  g.fillStyle='#fff'; g.fillRect(0,0,S,S);
+  // broad soft bands of a slightly darker tone
+  for(let i=0;i<10;i++){ const y=rnd()*S, h=30+rnd()*90; for(const d of [-S,0,S]){ const gr=g.createLinearGradient(0,y+d-h,0,y+d+h);
+    gr.addColorStop(0,'rgba(170,120,70,0)'); gr.addColorStop(.5,`rgba(170,120,70,${.05+rnd()*.06})`); gr.addColorStop(1,'rgba(170,120,70,0)'); g.fillStyle=gr; g.fillRect(0,y+d-h,S,2*h); } }
+  // the grain: long wavy lines that meet themselves at the edges, so the picture tiles
+  for(let i=0;i<170;i++){ const y0=rnd()*S, a=.05+rnd()*.16, w=.5+rnd()*1.8, amp=2+rnd()*9, k=(1+Math.floor(rnd()*2))*2*Math.PI/S, ph=rnd()*6.283;
+    g.strokeStyle=`rgba(125,80,38,${a})`; g.lineWidth=w;
+    for(const d of [-S,0,S]){ g.beginPath(); for(let x=0;x<=S;x+=8){ const y=y0+d+amp*Math.sin(x*k+ph)+2.5*Math.sin(x*k*3+ph*1.7); x?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); } }
+  // fine pores
+  for(let i=0;i<5000;i++){ const x=rnd()*S, y=rnd()*S; g.fillStyle=`rgba(110,70,35,${.04+rnd()*.08})`; g.fillRect(x,y,4+rnd()*14,1); }
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; t.colorSpace=THREE.SRGBColorSpace;
+  return _woodT=t; }
+// texture co-ordinates from the position: the grain runs up the sides and along x on top; one picture covers `tile`
+function woodUV(geo,tile){ if(geo.index){ const g2=geo.toNonIndexed(); geo.dispose(); geo=g2; } if(!geo.attributes.normal) geo.computeVertexNormals();
+  const p=geo.attributes.position, n=geo.attributes.normal, uv=new Float32Array(p.count*2);
+  for(let i=0;i<p.count;i++){ const ax=Math.abs(n.getX(i)), ay=Math.abs(n.getY(i)), az=Math.abs(n.getZ(i)), x=p.getX(i), y=p.getY(i), z=p.getZ(i);
+    let u, v; if(ay>=ax&&ay>=az){ u=x; v=z; } else if(ax>=az){ u=y; v=z; } else { u=y; v=x; }
+    uv[2*i]=u/tile; uv[2*i+1]=v/tile; }
+  geo.setAttribute('uv',new THREE.BufferAttribute(uv,2)); return geo; }
 const _cadM=new Map();
 function cadMat(p){ const f=CAD_FIN[p.fin]||CAD_FIN.white, col=/^#[0-9a-f]{6}$/i.test(p.color)?p.color.toLowerCase():f[0], k=(CAD_FIN[p.fin]?p.fin:'white')+col;
-  if(!_cadM.has(k)){ const o=f[3]||0; _cadM.set(k,new THREE.MeshStandardMaterial({color:new THREE.Color(col),roughness:f[1],metalness:f[2],transparent:!!o,opacity:o||1,depthWrite:!o,side:o?THREE.DoubleSide:THREE.FrontSide})); }
+  if(!_cadM.has(k)){ const o=f[3]||0; _cadM.set(k,new THREE.MeshStandardMaterial({color:new THREE.Color(col),map:p.fin==='light'?woodTex():null,roughness:f[1],metalness:f[2],transparent:!!o,opacity:o||1,depthWrite:!o,side:o?THREE.DoubleSide:THREE.FrontSide})); }
   return _cadM.get(k); }
 // a shape drawn in CAD mode: outlines with holes (mm), given a thickness
 function cadProf(P,t){ const v=a=>a.map(q=>new THREE.Vector2(q[0]/1000,q[1]/1000));
@@ -2769,7 +2794,7 @@ function cadInfo(d){ const c=d&&d.cad; if(!c) return {foot:[0.2,0.2],boxes:[[-0.
     size:[all.max.x-all.min.x,all.max.y-Math.min(0,all.min.y),all.max.z-all.min.z]};
   _cadI.set(c,I); return I; }
 function makeCad(d){ const g=new THREE.Group(), c=d&&d.cad; if(!c) return g;
-  c.parts.forEach(p=>{ const m=new THREE.Mesh(cadGeo(p.shape,p.dims,p.prof,p.open),cadMat(p));
+  c.parts.forEach(p=>{ let geo=cadGeo(p.shape,p.dims,p.prof,p.open); if(p.fin==='light') geo=woodUV(geo,0.9); const m=new THREE.Mesh(geo,cadMat(p));
     m.position.set(p.pos[0]/1000,p.pos[1]/1000,p.pos[2]/1000); m.rotation.set(p.rot[0]*Math.PI/180,p.rot[1]*Math.PI/180,p.rot[2]*Math.PI/180);
     const o=(CAD_FIN[p.fin]||[])[3]; m.castShadow=!o; m.receiveShadow=true; if(o) m.renderOrder=1; g.add(m); });
   const I=cadInfo(d); g.userData.r=Math.max(0.16,Math.hypot(I.foot[0],I.foot[1])+0.04); return g; }
@@ -2970,7 +2995,24 @@ $('scrFile').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) 
     scrApply({img:c.toDataURL('image/jpeg',0.9)}); }; im.src=rd.result; }; rd.readAsDataURL(f); };
 $('oRot90').onclick=()=>rot90(objects.sel,-1); $('oRotL').onclick=()=>rot90(objects.sel,1); $('oDel2').onclick=()=>$('oDel').click();
 ['oRotL','oRot90','oCfg','oNote','oDup','oDel2'].forEach(id=>$(id).addEventListener('pointerdown',e=>e.stopPropagation()));
-document.querySelectorAll('.oslot[data-t]').forEach(el=>el.onclick=()=>spawn(el.dataset.t));
+document.querySelectorAll('.oslot[data-t]').forEach(el=>el.onclick=()=>{ if(el.dataset.dragged){ delete el.dataset.dragged; return; } spawn(el.dataset.t); });
+// drag a thumbnail from the Objects bar into the room: it appears on the floor under the pointer and follows it, as in Basic
+{ let gd=null; const ghost=document.createElement('div'), pl=new THREE.Plane(new THREE.Vector3(0,1,0),0), q=new THREE.Vector3();
+  ghost.style.cssText='position:fixed;z-index:95;width:84px;height:84px;border-radius:8px;border:1px solid #39ff14;background:#2f3136 center/88% no-repeat;pointer-events:none;opacity:.9;transform:translate(-50%,-50%);display:none;box-shadow:0 6px 18px rgba(0,0,0,.5)';
+  document.body.appendChild(ghost);
+  document.querySelectorAll('.oslot[data-t]').forEach(el=>el.addEventListener('pointerdown',e=>{ if(e.button!==0||walk.on) return;
+    gd={t:el.dataset.t, el, x0:e.clientX, y0:e.clientY, moved:false, g:null}; ghost.style.backgroundImage=getComputedStyle(el.querySelector('.im')).backgroundImage; e.preventDefault(); }));
+  addEventListener('pointermove',e=>{ if(!gd) return;
+    if(!gd.moved&&Math.hypot(e.clientX-gd.x0,e.clientY-gd.y0)<6) return; gd.moved=true;
+    const r=canvas.getBoundingClientRect(), tr=$('otray').getBoundingClientRect();
+    const inTray=e.clientX>=tr.left&&e.clientX<=tr.right&&e.clientY>=tr.top&&e.clientY<=tr.bottom;
+    if(!inTray&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){ setRay(e);
+      if(ray.ray.intersectPlane(pl,q)){ const t=gd.t, x=q.x, z=q.z;
+        if(!gd.g){ if(inRoom(x,z)&&objFits(t,x,z,0,null,false,{type:t})){ gd.g=addObj({type:t,x,z,rot:0}); selObj(gd.g); ghost.style.display='none'; } }
+        else if(inRoom(x,z)&&objFits(t,x,z,objRy(gd.g),gd.g)){ gd.g.position.x=x; gd.g.position.z=z; placeBook(gd.g); selObj(gd.g); updObjShadows(gd.g); } } }
+    if(!gd.g){ ghost.style.display='block'; ghost.style.left=e.clientX+'px'; ghost.style.top=e.clientY+'px'; } });
+  addEventListener('pointerup',()=>{ const u=gd; gd=null; ghost.style.display='none'; if(!u||!u.moved) return;   // a plain click adds it as before
+    u.el.dataset.dragged='1'; setTimeout(()=>{ delete u.el.dataset.dragged; },0); if(u.g) saveObjs(); }); }
 // ---- objects designed in CAD mode: from the library of this browser, or from a .json file
 const cadOv=$('cadOv');
 function cadLib(){ try{ const l=JSON.parse(localStorage.getItem('es-cad-library')); return Array.isArray(l)?l:[]; }catch(e){ return []; } }

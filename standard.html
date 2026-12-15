@@ -739,7 +739,7 @@ aside section:last-of-type{border-bottom:0}
     <div id="helpBox" role="dialog" aria-modal="true" aria-label="How it works" hidden>
       <div class="sheet">
       <button type="button" class="lbclose" aria-label="Close">&times;</button>
-      <p class="ref" style="margin:0 0 6px">Exhibition simulator · Version 4.62</p>
+      <p class="ref" style="margin:0 0 6px">Exhibition simulator · Version 4.64</p>
       <h3>How it works</h3>
       <ol>
         <li><b>Start designing.</b> Click <b>Designer mode</b> (in Exhibition content). A bar opens on the left with Aluvision M and L frames, a showcase, a publications holder, a book and a screen, plus <b>CAD object</b> for the objects you designed in CAD mode. Click one to add it, or drag it straight into the room. <b>Stop editing</b>, at the bottom, leaves Designer mode.</li>
@@ -1291,11 +1291,36 @@ function makeBook(d){ const B=bookD(d), g=new THREE.Group(), cov=bookCoverMat(B.
     const sp=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.004,B.bh),mBkBack); sp.position.y=0.002; g.add(sp); }
   g.userData.r=Math.max(0.16, Math.hypot(B.open?B.bw:B.bw/2, B.bh/2)+0.04); return g; }
 // objects designed in CAD mode: parts in mm, y up, base point at the origin on the floor
-const CAD_FIN={white:['#f1f0ec',.55,0],black:['#222428',.45,0],alu:['#c8cdd2',.32,.55],oak:['#c49a6c',.72,0],glass:['#d4ebee',.05,0,.28],acrylic:['#ffffff',.12,0,.6],fabric:['#7b8188',.95,0]};
+const CAD_FIN={white:['#f1f0ec',.55,0],black:['#222428',.45,0],alu:['#c8cdd2',.32,.55],oak:['#c49a6c',.72,0],light:['#e6cfa6',.7,0],glass:['#d4ebee',.05,0,.28],acrylic:['#ffffff',.12,0,.6],fabric:['#7b8188',.95,0]};
 const CAD_DIMS={box:['w','h','d'],cyl:['d','h'],tube:['d','t','h'],cone:['d','dt','h'],sphere:['d'],wedge:['w','h','d'],extrude:['w','h','t'],revolve:['d','h']};
+
+// light wood: a grain drawn once on a canvas (white, so the finish colour tints it), laid on the faces by box projection
+let _woodT=null;
+function woodTex(){ if(_woodT) return _woodT;
+  const S=1024, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); let s=11;
+  const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  g.fillStyle='#fff'; g.fillRect(0,0,S,S);
+  // broad soft bands of a slightly darker tone
+  for(let i=0;i<10;i++){ const y=rnd()*S, h=30+rnd()*90; for(const d of [-S,0,S]){ const gr=g.createLinearGradient(0,y+d-h,0,y+d+h);
+    gr.addColorStop(0,'rgba(170,120,70,0)'); gr.addColorStop(.5,`rgba(170,120,70,${.05+rnd()*.06})`); gr.addColorStop(1,'rgba(170,120,70,0)'); g.fillStyle=gr; g.fillRect(0,y+d-h,S,2*h); } }
+  // the grain: long wavy lines that meet themselves at the edges, so the picture tiles
+  for(let i=0;i<170;i++){ const y0=rnd()*S, a=.05+rnd()*.16, w=.5+rnd()*1.8, amp=2+rnd()*9, k=(1+Math.floor(rnd()*2))*2*Math.PI/S, ph=rnd()*6.283;
+    g.strokeStyle=`rgba(125,80,38,${a})`; g.lineWidth=w;
+    for(const d of [-S,0,S]){ g.beginPath(); for(let x=0;x<=S;x+=8){ const y=y0+d+amp*Math.sin(x*k+ph)+2.5*Math.sin(x*k*3+ph*1.7); x?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); } }
+  // fine pores
+  for(let i=0;i<5000;i++){ const x=rnd()*S, y=rnd()*S; g.fillStyle=`rgba(110,70,35,${.04+rnd()*.08})`; g.fillRect(x,y,4+rnd()*14,1); }
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; t.encoding=THREE.sRGBEncoding;
+  return _woodT=t; }
+// texture co-ordinates from the position: the grain runs up the sides and along x on top; one picture covers `tile`
+function woodUV(geo,tile){ if(geo.index){ const g2=geo.toNonIndexed(); geo.dispose(); geo=g2; } if(!geo.attributes.normal) geo.computeVertexNormals();
+  const p=geo.attributes.position, n=geo.attributes.normal, uv=new Float32Array(p.count*2);
+  for(let i=0;i<p.count;i++){ const ax=Math.abs(n.getX(i)), ay=Math.abs(n.getY(i)), az=Math.abs(n.getZ(i)), x=p.getX(i), y=p.getY(i), z=p.getZ(i);
+    let u, v; if(ay>=ax&&ay>=az){ u=x; v=z; } else if(ax>=az){ u=y; v=z; } else { u=y; v=x; }
+    uv[2*i]=u/tile; uv[2*i+1]=v/tile; }
+  geo.setAttribute('uv',new THREE.BufferAttribute(uv,2)); return geo; }
 const _cadM=new Map();
 function cadMat(p){ const f=CAD_FIN[p.fin]||CAD_FIN.white, col=/^#[0-9a-f]{6}$/i.test(p.color)?p.color.toLowerCase():f[0], k=(CAD_FIN[p.fin]?p.fin:'white')+col;
-  if(!_cadM.has(k)){ const o=f[3]||0; _cadM.set(k,new THREE.MeshStandardMaterial({color:new THREE.Color(col),roughness:f[1],metalness:f[2],transparent:!!o,opacity:o||1,depthWrite:!o,side:o?THREE.DoubleSide:THREE.FrontSide})); }
+  if(!_cadM.has(k)){ const o=f[3]||0; _cadM.set(k,new THREE.MeshStandardMaterial({color:new THREE.Color(col),map:p.fin==='light'?woodTex():null,roughness:f[1],metalness:f[2],transparent:!!o,opacity:o||1,depthWrite:!o,side:o?THREE.DoubleSide:THREE.FrontSide})); }
   return _cadM.get(k); }
 // a shape drawn in CAD mode: outlines with holes (mm), given a thickness
 function cadProf(P,t){ const v=a=>a.map(q=>new THREE.Vector2(q[0]/1000,q[1]/1000));
@@ -1379,7 +1404,7 @@ function cadClean(c){
   if(typeof c.thumb==='string'&&/^data:image\//.test(c.thumb)) out.thumb=c.thumb;
   return out; }
 function makeCad(d){ const g=new THREE.Group(), c=d&&d.cad; if(!c) return g; const fp=d.img?cadFacePart(c):-1;
-  c.parts.forEach((p,i)=>{ const m=new THREE.Mesh(cadGeo(p.shape,p.dims,p.prof,p.open),cadMat(p));
+  c.parts.forEach((p,i)=>{ let geo=cadGeo(p.shape,p.dims,p.prof,p.open); if(p.fin==='light') geo=woodUV(geo,0.9); const m=new THREE.Mesh(geo,cadMat(p));
     if(i===fp) m.add(cadFaceMesh(p.face,p.dims.t/1000,d.imgSide,d.img));
     m.position.set(p.pos[0]/1000,p.pos[1]/1000,p.pos[2]/1000); m.rotation.set(p.rot[0]*Math.PI/180,p.rot[1]*Math.PI/180,p.rot[2]*Math.PI/180);
     const o=(CAD_FIN[p.fin]||[])[3]; m.castShadow=!o; m.receiveShadow=true; if(o) m.renderOrder=1; g.add(m); });
