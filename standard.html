@@ -682,6 +682,14 @@ aside section:last-of-type{border-bottom:0}
 #stage.dsg #uBtns button{border-color:#fff;color:#fff}
 #stage.dsg #uBtns button:hover{background:#fff;color:#16181c}
 #stage.dsg #uBtns .del:hover{background:#e5604d;color:#fff;border-color:#e5604d}
+#uMoreM{position:absolute;top:calc(100% + 6px);right:0;z-index:9;min-width:150px;display:flex;flex-direction:column;gap:2px;padding:5px;background:rgba(32,33,36,.97);border:1px solid #3a3c42;border-radius:9px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+#uBtns #uMoreM[hidden]{display:none}
+#uBtns #uMoreM button,#stage.dsg #uBtns #uMoreM button{width:auto;min-width:0;height:30px;padding:0 10px;border:0;border-radius:6px;background:none;color:#e8e9ec;justify-content:flex-start;gap:9px;font:500 12.5px Roboto,system-ui,sans-serif;white-space:nowrap}
+#uBtns #uMoreM button:hover,#stage.dsg #uBtns #uMoreM button:hover{background:#34363c;color:#fff}
+#uBtns #uMoreM .del,#stage.dsg #uBtns #uMoreM .del{color:#ff9a8a}
+#uBtns #uMoreM .del:hover,#stage.dsg #uBtns #uMoreM .del:hover{background:rgba(229,96,77,.2);color:#ffb3a7}
+#uBtns #uMoreB[aria-expanded="true"]{background:var(--accent);color:var(--on-accent)}
+#stage.dsg #uBtns #uMoreB[aria-expanded="true"]{background:#fff;color:#16181c}
 #ribbon #bDesigner[aria-pressed="true"],#ribbon #bDesigner[aria-pressed="true"]:hover:not(:disabled){background:#ff2cd4;color:#fff}
 #stopEdit{top:auto!important;bottom:12px}
 #stage.dsg #hint{display:none}
@@ -691,13 +699,6 @@ aside section:last-of-type{border-bottom:0}
 <div id="app">
   <header id="ribbon">
     <div class="grp brand"><svg class="logo" viewBox="0 0 150 150" aria-hidden="true"><rect width="150" height="150" rx="30" fill="#24091f"/><rect x="4" y="4" width="142" height="142" rx="27" fill="none" stroke="#ff2cd4" stroke-width="5"/><text x="75" y="101" text-anchor="middle" font-family="Roboto,Inter,system-ui,sans-serif" font-size="74" font-weight="500" letter-spacing="-2" fill="#ff2cd4">Es</text></svg><div class="btxt"><h1 id="projTitle" contenteditable="plaintext-only" spellcheck="false" title="Click to rename the project">Project name</h1><small class="ref"><button type="button" id="spaceBtn" aria-haspopup="true" aria-expanded="false" title="Go to another space">Basic simulator<svg class="spChev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></small></div></div>
-    <div id="spaceMenu" role="menu" hidden>
-        <span class="sp cur" role="menuitem" aria-current="page"><b>Basic</b></span>
-        <a class="sp" role="menuitem" href="cafeteria.html" target="_blank" rel="noopener"><b>Cafeteria</b></a>
-        <span class="sp off" role="menuitem" aria-disabled="true"><b>Atrium</b><small>Disabled in online mode</small></span>
-        <a class="sp" role="menuitem" href="cad.html" target="_blank" rel="noopener"><b>CAD mode</b></a>
-        <a class="sp" role="menuitem" href="index.html" target="_blank" rel="noopener"><b>Home</b></a>
-      </div>
     <div class="grp" id="gFile"><div class="row">
       <button class="rb sm" id="bSave" type="button" title="Save the whole composition to a file (Ctrl/⌘+S)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3"/><rect x="8" y="13" width="8" height="5" rx=".5"/></svg>Save</button>
       <label class="rb sm" id="bOpen" for="sessFile" title="Open a saved composition file (Ctrl/⌘+O)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1"/><path d="M3 7v11a2 2 0 0 0 2 2h13l3-9H7l-3 9"/></svg>Open</label>
@@ -738,7 +739,7 @@ aside section:last-of-type{border-bottom:0}
     <div id="helpBox" role="dialog" aria-modal="true" aria-label="How it works" hidden>
       <div class="sheet">
       <button type="button" class="lbclose" aria-label="Close">&times;</button>
-      <p class="ref" style="margin:0 0 6px">Exhibition simulator · Version 4.51</p>
+      <p class="ref" style="margin:0 0 6px">Exhibition simulator · Version 4.62</p>
       <h3>How it works</h3>
       <ol>
         <li><b>Start designing.</b> Click <b>Designer mode</b> (in Exhibition content). A bar opens on the left with Aluvision M and L frames, a showcase, a publications holder, a book and a screen, plus <b>CAD object</b> for the objects you designed in CAD mode. Click one to add it, or drag it straight into the room. <b>Stop editing</b>, at the bottom, leaves Designer mode.</li>
@@ -753,13 +754,20 @@ aside section:last-of-type{border-bottom:0}
       </div>
     </div>
   </header>
+<div id="spaceMenu" role="menu" hidden>
+        <span class="sp cur" role="menuitem" aria-current="page"><b>Basic</b></span>
+        <a class="sp" role="menuitem" href="cafeteria.html" target="_blank" rel="noopener"><b>Cafeteria</b></a>
+        <span class="sp off" role="menuitem" aria-disabled="true"><b>Atrium</b><small>Disabled in online mode</small></span>
+        <a class="sp" role="menuitem" href="cad.html" target="_blank" rel="noopener"><b>CAD mode</b></a>
+        <a class="sp" role="menuitem" href="index.html" target="_blank" rel="noopener"><b>Home</b></a>
+      </div>
 
   <main>
     <div id="stage">
       <div id="builderBanner" aria-hidden="true">Drag and drop panels</div>
       <button id="fsBtn" type="button" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       <div id="dTray" hidden><div class="tray-h">Add</div><div id="dList"><button type="button" class="dslot" data-k="M" title="Add an Aluvision M frame to the row (plate 986 × 2,474 mm)"><span class="im"></span>Aluvision M</button><button type="button" class="dslot" data-k="L" title="Add an Aluvision L frame to the row (plate 1,234 × 2,474 mm)"><span class="im"></span>Aluvision L</button><button type="button" class="dslot" data-o="case" title="Add a showcase (120 × 60 × 133 cm, glass on legs)"><span class="im"></span>Showcase</button><button type="button" class="dslot" data-o="pubs" title="Add a publications holder (5 A4 shelves)"><span class="im"></span>Publications holder</button><button type="button" class="dslot" data-o="book" title="Add a book (in a showcase or on the floor)"><span class="im"></span>Book</button><button type="button" class="dslot" data-o="screen" title="Add a screen on a stand"><span class="im"></span>Screen</button><button type="button" class="dslot" id="dCad" title="Add an object designed in CAD mode"><span class="im"></span>CAD object</button></div><p class="tray-n" id="dNote"></p></div>
-      <div id="uBtns" hidden><button id="uCfgB" class="ic" type="button" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button id="uEdB" class="ic" type="button" title="Write on this panel (panel editor)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button id="uNoteB" class="ic nbtn" type="button" title="Notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><i></i></button><button id="uDupB" class="ic" type="button" title="Duplicate (Ctrl/⌘+D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button id="uDelB" class="ic del" type="button" title="Delete (Del)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div><div id="uCfg" class="upop" hidden><div class="up-h"><b id="uCfgT">Settings</b><button type="button" class="up-x" id="uCfgX" aria-label="Close">×</button></div><div id="uCfgBody"></div></div><div id="uNote" class="upop" hidden><div class="up-h"><b id="uNoteT">Notes</b><button type="button" class="up-x" id="uNoteX" aria-label="Close">×</button></div><textarea id="uNoteTx" rows="4" placeholder="Notes for this unit: installation, content, lighting… They appear in Technicals."></textarea></div>
+      <div id="uBtns" hidden><button id="uCfgB" class="ic" type="button" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button id="uEdB" class="ic" type="button" title="Write on this panel (panel editor)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button id="uNoteB" class="ic nbtn" type="button" title="Notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><i></i></button><button id="uMoreB" class="ic" type="button" title="More" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg></button><div id="uMoreM" role="menu" hidden><button id="uDupB" type="button" role="menuitem" title="Duplicate (Ctrl/⌘+D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Duplicate</span></button><button id="uDelB" class="del" type="button" role="menuitem" title="Delete (Del)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Delete</span></button></div></div><div id="uCfg" class="upop" hidden><div class="up-h"><b id="uCfgT">Settings</b><button type="button" class="up-x" id="uCfgX" aria-label="Close">×</button></div><div id="uCfgBody"></div></div><div id="uNote" class="upop" hidden><div class="up-h"><b id="uNoteT">Notes</b><button type="button" class="up-x" id="uNoteX" aria-label="Close">×</button></div><textarea id="uNoteTx" rows="4" placeholder="Notes for this unit: installation, content, lighting… They appear in Technicals."></textarea></div>
       <button id="stopEdit" type="button" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Stop editing</button>
       <div id="compass" title="Click a face to look from that side"></div>
       <svg id="selFrames"></svg>
@@ -1284,13 +1292,71 @@ function makeBook(d){ const B=bookD(d), g=new THREE.Group(), cov=bookCoverMat(B.
   g.userData.r=Math.max(0.16, Math.hypot(B.open?B.bw:B.bw/2, B.bh/2)+0.04); return g; }
 // objects designed in CAD mode: parts in mm, y up, base point at the origin on the floor
 const CAD_FIN={white:['#f1f0ec',.55,0],black:['#222428',.45,0],alu:['#c8cdd2',.32,.55],oak:['#c49a6c',.72,0],glass:['#d4ebee',.05,0,.28],acrylic:['#ffffff',.12,0,.6],fabric:['#7b8188',.95,0]};
-const CAD_DIMS={box:['w','h','d'],cyl:['d','h'],tube:['d','t','h'],cone:['d','dt','h'],sphere:['d'],wedge:['w','h','d']};
+const CAD_DIMS={box:['w','h','d'],cyl:['d','h'],tube:['d','t','h'],cone:['d','dt','h'],sphere:['d'],wedge:['w','h','d'],extrude:['w','h','t'],revolve:['d','h']};
 const _cadM=new Map();
 function cadMat(p){ const f=CAD_FIN[p.fin]||CAD_FIN.white, col=/^#[0-9a-f]{6}$/i.test(p.color)?p.color.toLowerCase():f[0], k=(CAD_FIN[p.fin]?p.fin:'white')+col;
   if(!_cadM.has(k)){ const o=f[3]||0; _cadM.set(k,new THREE.MeshStandardMaterial({color:new THREE.Color(col),roughness:f[1],metalness:f[2],transparent:!!o,opacity:o||1,depthWrite:!o,side:o?THREE.DoubleSide:THREE.FrontSide})); }
   return _cadM.get(k); }
-function cadGeo(shape,D){ const q=k=>Math.max(k==='dt'?0:0.001,(+D[k]||0)/1000), seg=40;
+// a shape drawn in CAD mode: outlines with holes (mm), given a thickness
+function cadProf(P,t){ const v=a=>a.map(q=>new THREE.Vector2(q[0]/1000,q[1]/1000));
+  const shapes=(P||[]).map(g=>{ const sh=new THREE.Shape(v(g.o)); (g.h||[]).forEach(h=>sh.holes.push(new THREE.Path(v(h)))); return sh; });
+  const g=new THREE.ExtrudeGeometry(shapes,{depth:t,bevelEnabled:false,curveSegments:1}); g.translate(0,0,-t/2); return g; }
+// half a profile turned round the y axis: outer edges anticlockwise, holes clockwise, sharp corners doubled
+function cadLathe(P){ const ar=a=>{ let t=0; for(let i=0,j=a.length-1;i<a.length;j=i++) t+=(a[j][0]+a[i][0])*(a[j][1]-a[i][1]); return t/2; };
+  const run=(loop,ccw)=>{ let a=loop.map(q=>[Math.max(0,q[0])/1000,q[1]/1000]); if((ar(a)>0)!==ccw) a=a.slice().reverse();
+    const n=a.length, out=[]; for(let i=0;i<=n;i++){ const q=a[i%n], pr=a[(i-1+n)%n], nx=a[(i+1)%n];
+      let d=Math.abs(Math.atan2(nx[1]-q[1],nx[0]-q[0])-Math.atan2(q[1]-pr[1],q[0]-pr[0])); if(d>Math.PI) d=2*Math.PI-d;
+      const v=new THREE.Vector2(q[0],q[1]); out.push(v); if(d>.45&&i>0&&i<n) out.push(v.clone()); }
+    return new THREE.LatheGeometry(out,48); };
+  const gs=[]; (P||[]).forEach(g=>{ gs.push(run(g.o,true)); (g.h||[]).forEach(h=>gs.push(run(h,false))); });
+  const pos=[], nor=[], uv=[]; gs.forEach(g=>{ const q=g.index?g.toNonIndexed():g; pos.push(...q.attributes.position.array); nor.push(...q.attributes.normal.array); uv.push(...q.attributes.uv.array); g.dispose(); if(q!==g) q.dispose(); });
+  const o=new THREE.BufferGeometry(); o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); o.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); o.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); return o; }
+function cadProfClean(P){ if(!Array.isArray(P)) return null;
+  const loop=a=>Array.isArray(a)&&a.length>=3&&a.length<=4000&&a.every(q=>Array.isArray(q)&&q.length===2&&q.every(v=>isFinite(+v)&&Math.abs(+v)<1e6))?a.map(q=>[+q[0],+q[1]]):null;
+  const out=[]; P.slice(0,200).forEach(g=>{ const o=g&&loop(g.o); if(o) out.push({o,h:(Array.isArray(g.h)?g.h:[]).map(loop).filter(Boolean).slice(0,200)}); });
+  return out.length?out:null; }
+// the line a raised panel follows (mm, in its outline frame), kept so a picture can go on one face
+function cadFaceClean(F){ if(!F||!Array.isArray(F.pts)||F.pts.length<2||F.pts.length>4000) return null;
+  if(!F.pts.every(q=>Array.isArray(q)&&q.length===2&&q.every(v=>isFinite(+v)&&Math.abs(+v)<1e6))) return null;
+  const t=+F.t; if(!(t>0&&t<1e4)) return null;
+  return {pts:F.pts.map(q=>[+q[0],+q[1]]),closed:!!F.closed,t}; }
+// one face of a raised panel, offset from the line by half its thickness: its points, length (mm) and which side is concave
+function cadFaceLine(F,side){ const a=F.pts, n=a.length, c=F.closed, h=F.t/2;
+  const nrm=(p,q)=>{ const dx=q[0]-p[0], dy=q[1]-p[1], l=Math.hypot(dx,dy)||1; return [-dy/l,dx/l]; };
+  let turn=0; for(let i=1;i<n-(c?0:1);i++){ const A=a[i-1], B=a[i], C=a[(i+1)%n]; let d=Math.atan2(C[1]-B[1],C[0]-B[0])-Math.atan2(B[1]-A[1],B[0]-A[0]); while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI; turn+=d; }
+  const left=turn>=0, s=side==='other'?(left?-1:1):(left?1:-1);      // +1: the left of the line, as drawn
+  const pts=[]; for(let i=0;i<n;i++){ const pv=i>0?a[i-1]:c?a[n-1]:null, nx=i<n-1?a[i+1]:c?a[0]:null, n1=pv&&nrm(pv,a[i]), n2=nx&&nrm(a[i],nx);
+    let m=n1&&n2?[n1[0]+n2[0],n1[1]+n2[1]]:(n1||n2); const ml=Math.hypot(m[0],m[1]); m=ml<1e-6?n1:[m[0]/ml,m[1]/ml];
+    const k=h/(n1&&n2?Math.max(.34,m[0]*n1[0]+m[1]*n1[1]):1); pts.push([a[i][0]+s*m[0]*k,a[i][1]+s*m[1]*k,s*m[0],s*m[1]]); }
+  if(c) pts.push(pts[0]);
+  let len=0; for(let i=1;i<pts.length;i++) len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  return {pts,len,s,curved:Math.abs(turn)>.05}; }
+// a picture laid along that face, stretched to it, standing just off the panel; seen from its side it reads the right way round
+function cadFaceMesh(F,H,side,url){ const L=cadFaceLine(F,side), P=L.pts, pos=[], uv=[], idx=[], off=1.2, H2=H/2;
+  let acc=0; P.forEach((q,i)=>{ if(i) acc+=Math.hypot(q[0]-P[i-1][0],q[1]-P[i-1][1]);
+    const u=L.s>0?1-acc/L.len:acc/L.len, x=(q[0]+q[2]*off)/1000, y=(q[1]+q[3]*off)/1000;
+    pos.push(x,y,-H2, x,y,H2); uv.push(u,0, u,1); if(i){ const b=(i-1)*2; idx.push(b,b+2,b+1, b+1,b+2,b+3); } });
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals();
+  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4});
+  const im=new Image(); im.onload=()=>{ const t=new THREE.Texture(im); t.encoding=THREE.sRGBEncoding; t.anisotropy=8; t.minFilter=THREE.LinearFilter; t.needsUpdate=true; m.map=t; m.needsUpdate=true; }; im.src=url;
+  const me=new THREE.Mesh(g,m); me.castShadow=false; me.receiveShadow=true; return me; }
+// the part of an object that takes its picture: the raised panel with the longest face
+function cadFacePart(c){ let best=-1, bl=0; (c&&c.parts||[]).forEach((p,i)=>{ if(!p.face) return; const l=cadFaceLine(p.face).len; if(l>bl){ bl=l; best=i; } }); return best; }
+// a box or cylinder with no top: walls of thickness wt round a hollow, on a base as thick (same units as the sizes)
+function openGeo(box,w,h,d,wt,seg){ wt=Math.max(Math.min(wt,(box?Math.min(w,d):w)/2*0.98,h*0.98),Math.min(w,h)*0.001);
+  const sh=new THREE.Shape(), ho=new THREE.Path();
+  if(box){ const a=w/2-wt, b=d/2-wt; sh.moveTo(-w/2,-d/2); sh.lineTo(w/2,-d/2); sh.lineTo(w/2,d/2); sh.lineTo(-w/2,d/2); sh.closePath(); ho.moveTo(-a,-b); ho.lineTo(-a,b); ho.lineTo(a,b); ho.lineTo(a,-b); ho.closePath(); }
+  else { sh.absarc(0,0,w/2,0,Math.PI*2,false); ho.absarc(0,0,w/2-wt,0,Math.PI*2,true); }
+  sh.holes.push(ho);
+  const wall=new THREE.ExtrudeGeometry(sh,{depth:h-wt,bevelEnabled:false,curveSegments:seg}); wall.rotateX(-Math.PI/2); wall.translate(0,-h/2+wt,0);
+  const base=box?new THREE.BoxGeometry(w,wt,d):new THREE.CylinderGeometry(w/2,w/2,wt,seg); base.translate(0,-h/2+wt/2,0);
+  const pos=[], nor=[], uv=[]; [wall,base].forEach(g=>{ const q=g.index?g.toNonIndexed():g; pos.push(...q.attributes.position.array); nor.push(...q.attributes.normal.array); uv.push(...q.attributes.uv.array); g.dispose(); if(q!==g) q.dispose(); });
+  const o=new THREE.BufferGeometry(); o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); o.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); o.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); return o; }
+function cadGeo(shape,D,P,O){ const q=k=>Math.max(k==='dt'?0:0.001,(+D[k]||0)/1000), seg=40;
+  if(O>0&&(shape==='box'||shape==='cyl')) return openGeo(shape==='box',shape==='box'?q('w'):q('d'),q('h'),shape==='box'?q('d'):q('d'),O/1000,seg);
   switch(shape){
+    case 'extrude': return cadProf(P,q('t'));
+    case 'revolve': return cadLathe(P);
     case 'cyl': return new THREE.CylinderGeometry(q('d')/2,q('d')/2,q('h'),seg);
     case 'cone': return new THREE.CylinderGeometry(q('dt')/2,q('d')/2,q('h'),seg);
     case 'sphere': return new THREE.SphereGeometry(q('d')/2,seg,seg/2);
@@ -1305,15 +1371,16 @@ function cadGeo(shape,D){ const q=k=>Math.max(k==='dt'?0:0.001,(+D[k]||0)/1000),
 function cadClean(c){
   if(!c||!Array.isArray(c.parts)) return null;
   const v3=a=>Array.isArray(a)&&a.length===3&&a.every(x=>isFinite(+x))?a.map(Number):[0,0,0], parts=[];
-  c.parts.forEach(p=>{ if(!p||!CAD_DIMS[p.shape]) return; const dims={};
+  c.parts.forEach(p=>{ if(!p||!CAD_DIMS[p.shape]) return; const dims={}, drawn=p.shape==='extrude'||p.shape==='revolve', prof=drawn?cadProfClean(p.prof):null; if(drawn&&!prof) return;
     CAD_DIMS[p.shape].forEach(k=>{ const v=+(p.dims||{})[k]; dims[k]=isFinite(v)?Math.max(k==='dt'?0:1,v):(k==='dt'?0:100); });
-    parts.push({name:String(p.name||'').slice(0,60),shape:p.shape,dims,pos:v3(p.pos),rot:v3(p.rot),fin:CAD_FIN[p.fin]?p.fin:'white',color:/^#[0-9a-f]{6}$/i.test(p.color)?p.color:CAD_FIN[CAD_FIN[p.fin]?p.fin:'white'][0]}); });
+    const q={name:String(p.name||'').slice(0,60),shape:p.shape,dims,pos:v3(p.pos),rot:v3(p.rot),fin:CAD_FIN[p.fin]?p.fin:'white',color:/^#[0-9a-f]{6}$/i.test(p.color)?p.color:CAD_FIN[CAD_FIN[p.fin]?p.fin:'white'][0]}; if(prof) q.prof=prof; if((p.shape==='box'||p.shape==='cyl')&&+p.open>0&&+p.open<1e5) q.open=+p.open; const F=p.shape==='extrude'&&cadFaceClean(p.face); if(F) q.face=F; parts.push(q); });
   if(!parts.length) return null;
   const out={id:typeof c.id==='string'?c.id.slice(0,40):'',name:String(c.name||'CAD object').slice(0,80),parts};
   if(typeof c.thumb==='string'&&/^data:image\//.test(c.thumb)) out.thumb=c.thumb;
   return out; }
-function makeCad(d){ const g=new THREE.Group(), c=d&&d.cad; if(!c) return g;
-  c.parts.forEach(p=>{ const m=new THREE.Mesh(cadGeo(p.shape,p.dims),cadMat(p));
+function makeCad(d){ const g=new THREE.Group(), c=d&&d.cad; if(!c) return g; const fp=d.img?cadFacePart(c):-1;
+  c.parts.forEach((p,i)=>{ const m=new THREE.Mesh(cadGeo(p.shape,p.dims,p.prof,p.open),cadMat(p));
+    if(i===fp) m.add(cadFaceMesh(p.face,p.dims.t/1000,d.imgSide,d.img));
     m.position.set(p.pos[0]/1000,p.pos[1]/1000,p.pos[2]/1000); m.rotation.set(p.rot[0]*Math.PI/180,p.rot[1]*Math.PI/180,p.rot[2]*Math.PI/180);
     const o=(CAD_FIN[p.fin]||[])[3]; m.castShadow=!o; m.receiveShadow=true; if(o) m.renderOrder=1; g.add(m); });
   const I=cadInfo(d); g.userData.r=Math.max(0.16,Math.hypot(I.foot[0],I.foot[1])+0.04); return g; }
@@ -1322,7 +1389,7 @@ const _cadI=new WeakMap();
 function cadInfo(d){ const c=d&&d.cad; if(!c) return {foot:[0.2,0.2],boxes:[[-0.2,0.2,0,0.4,-0.2,0.2]],h:0.4};
   if(_cadI.has(c)) return _cadI.get(c);
   const all=new THREE.Box3(), boxes=[];
-  c.parts.forEach(p=>{ const geo=cadGeo(p.shape,p.dims), m=new THREE.Mesh(geo);
+  c.parts.forEach(p=>{ const geo=cadGeo(p.shape,p.dims,p.prof,p.open), m=new THREE.Mesh(geo);
     m.position.set(p.pos[0]/1000,p.pos[1]/1000,p.pos[2]/1000); m.rotation.set(p.rot[0]*Math.PI/180,p.rot[1]*Math.PI/180,p.rot[2]*Math.PI/180); m.updateMatrixWorld(true);
     const b=new THREE.Box3().setFromObject(m); geo.dispose(); all.union(b); boxes.push([b.min.x,b.max.x,Math.max(0,b.min.y),Math.max(0.001,b.max.y),b.min.z,b.max.z]); });
   const I={foot:[Math.max(0.01,Math.abs(all.min.x),Math.abs(all.max.x)),Math.max(0.01,Math.abs(all.min.z),Math.abs(all.max.z))],
@@ -1358,7 +1425,7 @@ function footOf(t,d){ if(t==='cad') return cadInfo(d).foot; if(t==='book'){ cons
 function boxesOf(t,d){ if(t==='cad') return cadInfo(d).boxes; if(t==='book'){ const [hx,hz]=footOf(t,d), B=bookD(d); return [[-hx,hx,0,objH('book',d),-hz,hz]]; } if(t==='screen'){ const S=scrD(d); return [[-0.35,0.35,0,0.03,-0.225,0.225],[-0.06,0.06,0,S.bot+S.H/2,-0.105,-0.015],[-S.W/2,S.W/2,S.bot,S.bot+S.H,-0.035,0.037]]; } return OBOX[t]; }
 function objH(t,d){ if(t==='cad') return cadInfo(d).h; if(t==='book'){ const B=bookD(d); return Math.max(0.03,B.open==='raised'?B.bt+B.bw*0.2:B.bt); } if(t==='screen'){ const S=scrD(d); return S.bot+S.H; } return OBJ_H[t]||1; }
 const OBJ_H={table:0.74, chair:0.82, case:1.33, screen:1.88, pubs:1.68};
-return {MAKERS:MAKERS, cadClean:cadClean, cadInfo:cadInfo, bookD:bookD, scrD:scrD, STEEL_COLS:STEEL_COLS, steelName:steelName, pubTex:pubTex, footOf:footOf, boxesOf:boxesOf, objH:objH, obb:obb, obbHit:obbHit, mGFace:mGFace, mGEdge:mGEdge};
+return {MAKERS:MAKERS, cadClean:cadClean, cadInfo:cadInfo, cadFacePart:cadFacePart, cadFaceLine:cadFaceLine, bookD:bookD, scrD:scrD, STEEL_COLS:STEEL_COLS, steelName:steelName, pubTex:pubTex, footOf:footOf, boxesOf:boxesOf, objH:objH, obb:obb, obbHit:obbHit, mGFace:mGFace, mGEdge:mGEdge};
 })();
 
   // ---- display case (ported from the Glass Display Case model, cm -> mm) ----
@@ -2371,6 +2438,7 @@ return {MAKERS:MAKERS, cadClean:cadClean, cadInfo:cadInfo, bookD:bookD, scrD:scr
 
   var slideTo = [];   // per slot: where a unit is gliding to, or null
   function applyLayout(){
+    if (typeof gfx !== 'undefined' && gfx && !gfxKeep) gfxDone();
     for (var si=0; si<slideTo.length; si++) slideTo[si] = null;
     syncGapKey();
     clampGap();
@@ -5487,7 +5555,8 @@ return {MAKERS:MAKERS, cadClean:cadClean, cadInfo:cadInfo, bookD:bookD, scrD:scr
       var G = groupRing(); csRing.visible = true; csKnob.visible = csKnobEdge.visible = true;
       var kg = Math.max(70, G.r*0.05);
       csRing.position.set(G.x, FLOOR_Y + 14, G.z); csRingMesh.scale.setScalar(G.r); csKnob.scale.setScalar(kg); csKnobEdge.scale.setScalar(kg);
-      csKnob.position.set(Math.sin(gAng)*G.r, 1, Math.cos(gAng)*G.r); csKnobEdge.position.set(Math.sin(gAng)*G.r, 0.5, Math.cos(gAng)*G.r);
+      var ga = gAng - (gfx ? gfx.to - gfx.shown : 0);
+      csKnob.position.set(Math.sin(ga)*G.r, 1, Math.cos(ga)*G.r); csKnobEdge.position.set(Math.sin(ga)*G.r, 0.5, Math.cos(ga)*G.r);
       if (typeof drawMRings === 'function') drawMRings();
       return;
     }
@@ -5553,14 +5622,14 @@ return {MAKERS:MAKERS, cadClean:cadClean, cadInfo:cadInfo, bookD:bookD, scrD:scr
   function custDown(e){
     if (onKnob(e)){
       var g = slots[csel].grp, p = planePoint(e, FLOOR_Y);
-      cd = {sx:slots[csel].grp.position.x, sz:slots[csel].grp.position.z, sry:slots[csel].grp.rotation.y, rot:true, i:csel, a0:Math.atan2(p.x - g.position.x, p.z - g.position.z), ry0:g.rotation.y, id:e.pointerId};
+      cd = {sx:slots[csel].grp.position.x, sz:slots[csel].grp.position.z, sry:slots[csel].grp.rotation.y, ry:slots[csel].grp.rotation.y, rot:true, i:csel, a0:Math.atan2(p.x - g.position.x, p.z - g.position.z), ry0:g.rotation.y, id:e.pointerId};
     } else {
       var h = pickUnit(e);
       if (!h){ bgTap = {x:e.clientX, y:e.clientY}; return false; }   // empty space: deselect only on a plain click, not when orbiting
       if (groupStart(e, {u:h.i})) return true;
       csel = h.i; if (typeof osel !== 'undefined') osel = null;
       var gg = slots[h.i].grp, pp = planePoint(e, h.point.y) || h.point.clone();
-      cd = {sx:gg.position.x, sz:gg.position.z, sry:gg.rotation.y, rot:false, i:h.i, y:h.point.y, dx:gg.position.x - pp.x, dz:gg.position.z - pp.z, id:e.pointerId};
+      cd = {sx:gg.position.x, sz:gg.position.z, sry:gg.rotation.y, rot:false, i:h.i, y:h.point.y, dx:gg.position.x - pp.x, dz:gg.position.z - pp.z, id:e.pointerId, px:e.clientX, py:e.clientY, moved:false};
     }
     slideTo[cd.i] = null;
     stage.classList.add('dragging');
@@ -5574,8 +5643,12 @@ return {MAKERS:MAKERS, cadClean:cadClean, cadInfo:cadInfo, bookD:bookD, scrD:scr
       var p = planePoint(e, FLOOR_Y); if (!p) return;
       var a = Math.atan2(p.x - g.position.x, p.z - g.position.z);
       var ry = Math.round((cd.ry0 + a - cd.a0)/ROT_STEP)*ROT_STEP;
-      if (Math.abs(ry - g.rotation.y) > 1e-6 && custFits(cd.i, g.position.x, g.position.z, ry)) g.rotation.y = ry;
+      if (Math.abs(ry - cd.ry) > 1e-6 && custFits(cd.i, g.position.x, g.position.z, ry)){
+        cd.ry = ry; slideTo[cd.i] = {x:g.position.x, z:g.position.z, y:g.position.y, ry:ry}; wake();   // eased in frame()
+      }
     } else {
+      // a click is not a drag: the frame only starts to move once the pointer has travelled a few pixels
+      if (!cd.moved){ if (Math.hypot(e.clientX - cd.px, e.clientY - cd.py) < 5) return; cd.moved = true; }
       var q = planePoint(e, cd.y); if (!q) return;
       var nx = q.x + cd.dx, nz = q.z + cd.dz, sn = e.altKey ? (magLine.visible = false, null) : magnet(cd.i, nx, nz, g.rotation.y);
       // slide along whatever is in the way instead of stopping dead
@@ -5596,6 +5669,7 @@ return {MAKERS:MAKERS, cadClean:cadClean, cadInfo:cadInfo, bookD:bookD, scrD:scr
     for (var j=0;j<count;j++){
       if (j === i) continue;
       var gj = slots[j].grp, a = gj.rotation.y, dx = Math.cos(a), dz = -Math.sin(a);
+      if (Math.abs(Math.sin(ry - a)) > 0.02) continue;                     // a frame keeps its own turn: only lines parallel to it attract
       var px = x - gj.position.x, pz = z - gj.position.z, d = Math.abs(-px*dz + pz*dx), t = px*dx + pz*dz;
       if (d < MAG && (!best || d < best.d)) best = {d:d, j:j, ox:gj.position.x, oz:gj.position.z, dx:dx, dz:dz, t:t, a:a};
     }
@@ -5624,11 +5698,13 @@ return {MAKERS:MAKERS, cadClean:cadClean, cadInfo:cadInfo, bookD:bookD, scrD:scr
     var u = cd; cd = null; magLine.visible = false;
     stage.classList.remove('dragging');
     try { stage.releasePointerCapture(u.id); } catch (err) {}
-    var g = slots[u.i].grp;
-    cust[u.i] = {x:g.position.x, z:g.position.z, ry:((g.rotation.y % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI), y:g.position.y, lay:!!(cust[u.i] && cust[u.i].lay)};
-    if (Math.hypot(g.position.x - u.sx, g.position.z - u.sz) > 1 || Math.abs(g.rotation.y - u.sry) > 1e-3) alignMode = null;
+    var g = slots[u.i].grp, ry = u.rot ? u.ry : g.rotation.y, shown = g.rotation.y;
+    cust[u.i] = {x:g.position.x, z:g.position.z, ry:((ry % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI), y:g.position.y, lay:!!(cust[u.i] && cust[u.i].lay)};
+    if (Math.hypot(g.position.x - u.sx, g.position.z - u.sz) > 1 || Math.abs(ry - u.sry) > 1e-3) alignMode = null;
     g.rotation.y = cust[u.i].ry;
     applyLayout();
+    // a turn still easing in carries on after the release
+    if (u.rot && Math.abs(Math.sin((shown - cust[u.i].ry)/2)) > 1e-3){ g.rotation.y = shown; slideTo[u.i] = {x:g.position.x, z:g.position.z, y:g.position.y, ry:cust[u.i].ry}; }
   }
   function custHover(e){
     if (e.pointerType === 'touch') return;
@@ -5700,7 +5776,16 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
   var uBtns = document.getElementById('uBtns'), uCfg = document.getElementById('uCfg'), uNote = document.getElementById('uNote');
   var dTray = document.getElementById('dTray'), bDesigner = document.getElementById('bDesigner');
   var KNAME = {M:'Aluvision M', L:'Aluvision L', V:'Showcase', S:'Screen'};
-  function closeUPops(){ uCfg.hidden = true; uNote.hidden = true; }
+  function closeUPops(){ uCfg.hidden = true; uNote.hidden = true; moreClose(); }
+  // the "More" menu on the selection toolbar: Duplicate and Delete
+  function moreClose(){ var mm = document.getElementById('uMoreM'); if (mm && !mm.hidden){ mm.hidden = true; document.getElementById('uMoreB').setAttribute('aria-expanded', 'false'); } }
+  document.getElementById('uMoreB').addEventListener('click', function(){
+    var mm = document.getElementById('uMoreM'), open = mm.hidden; closeUPops(); if (!open) return;
+    mm.hidden = false; this.setAttribute('aria-expanded', 'true');
+  });
+  ['uDupB','uDelB'].forEach(function(id){ document.getElementById(id).addEventListener('click', moreClose); });
+  document.addEventListener('pointerdown', function(e){ if (!(e.target.closest && e.target.closest('#uBtns'))) moreClose(); }, true);
+  window.addEventListener('keydown', function(e){ if (e.key === 'Escape') moreClose(); });
   function syncCount(){ document.getElementById('count').value = String(count); }
   function trayNote(){
     var full = count >= MAX;
@@ -5804,13 +5889,13 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
       if (_ub.z > 1) show = false;
     }
     if (uBtns.hidden === show) uBtns.hidden = !show;
-    if (!show){ if (!uCfg.hidden || !uNote.hidden) closeUPops(); tagsClear(); return; }
+    if (!show){ if (!uCfg.hidden || !uNote.hidden) closeUPops(); moreClose(); tagsClear(); return; }
     var r = stage.getBoundingClientRect(), x = (_ub.x + 1)/2*r.width, y = (1 - _ub.y)/2*r.height;
     var inline = !osel && !multi;
     uBtns.style.transform = inline ? 'translate(0,-50%)' : '';
-    if (inline && numXY[csel]){ x = numXY[csel].x + 14 + 6; y = numXY[csel].y; x = Math.max(140, Math.min(r.width - uBtns.offsetWidth - 10, x)); }
-    else x = Math.max(242, Math.min(r.width - 90, x));
-    y = Math.max(62, Math.min(r.height - 60, y));
+    // the buttons stay pinned to the top of the selected item: they follow the camera and are not
+    // pushed back into view, so they never slide down over the panel when it is seen up close
+    if (inline && numXY[csel]){ x = numXY[csel].x + 14 + 6; y = numXY[csel].y; }
     uBtns.style.left = x + 'px'; uBtns.style.top = y + 'px';
     document.getElementById('uEdB').hidden = multi || !(k === 'M' || k === 'L');
     ['uCfgB','uNoteB','uDupB'].forEach(function(id){ document.getElementById(id).hidden = multi; });
@@ -5916,7 +6001,8 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
   var ONAME = {table:'School table', chair:'School chair', 'case':'Showcase', pubs:'Publications holder', book:'Book', screen:'Screen'};
   function oName(d){ return d.type === 'cad' ? (d.cad && d.cad.name || 'CAD object') : ONAME[d.type]; }
   var OSPEC = {table:'70 × 50 × 71 cm', chair:'Syllab T5, seat height 43 cm', 'case':'120 × 60 × 133 cm', pubs:'35 × 38.5 × 167.5 cm · 5 A4 shelves'};
-  function objD(g){ var d = g.userData.obj; d.x = g.position.x; d.z = g.position.z; d.rot = g.rotation.y; return d; }
+  function objD(g){ var d = g.userData.obj, at = g.userData.at; d.x = at ? at.x : g.position.x; d.z = at ? at.z : g.position.z; d.rot = objRy(g); return d; }
+  function objRy(g){ return g.userData.at ? g.userData.at.ry : g.userData.ryTo != null ? g.userData.ryTo : g.rotation.y; }   // where the object is turning to
   function bookBase(x, z, self){
     var y = 0;
     objs.forEach(function(o){
@@ -5947,7 +6033,7 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
     var isB = t === 'book', mine = objBoxes(t, x, z, rot, d, isB ? bookBase(x, z, self) : 0), A, B, i, j;
     for (i=0;i<objs.length;i++){
       var o = objs[i]; if (o === self || (o.userData.obj.type === 'book') !== isB) continue;
-      var oth = objBoxes(o.userData.obj.type, o.position.x, o.position.z, o.rotation.y, o.userData.obj, o.position.y);
+      var oth = objBoxes(o.userData.obj.type, o.position.x, o.position.z, objRy(o), o.userData.obj, o.position.y);
       for (A=0;A<mine.length;A++) for (B=0;B<oth.length;B++) if (JLO.obbHit(mine[A], oth[B])) return false;
     }
     var us = unitObbs(-1);
@@ -5959,7 +6045,7 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
     var f = footRectU(i, x, z, ry);
     var me = JLO.obb(f.x/1000, f.z/1000, f.hx/1000, f.hz/1000, ry, 0, unitH(i)/1000);
     for (var k=0;k<objs.length;k++){
-      var o = objs[k], bx = objBoxes(o.userData.obj.type, o.position.x, o.position.z, o.rotation.y, o.userData.obj, o.position.y);
+      var o = objs[k], bx = objBoxes(o.userData.obj.type, o.position.x, o.position.z, objRy(o), o.userData.obj, o.position.y);
       for (var q=0;q<bx.length;q++) if (JLO.obbHit(me, bx[q])) return true;
     }
     return false;
@@ -6011,7 +6097,7 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
     var i = objs.indexOf(g); objRoot.remove(g);
     var ng = JLO.MAKERS[nd.type](nd); ng.position.copy(g.position); ng.rotation.y = g.rotation.y;
     var keep = {}; for (k in nd) if (k !== 'x' && k !== 'z' && k !== 'rot') keep[k] = nd[k]; ng.userData.obj = keep;
-    ng.traverse(function(m){ if (m.isMesh){ m.userData.objRoot = ng; m.castShadow = true; m.receiveShadow = true; } });
+    ng.traverse(function(m){ if (m.isMesh){ m.userData.objRoot = ng; if (m.castShadow !== false) m.castShadow = true; m.receiveShadow = true; } });
     objRoot.add(ng); objs[i] = ng; osel = ng; placeBook(ng);
     applyLayout(); histSoon();
     return true;
@@ -6040,7 +6126,7 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
   function objDown(e){
     if (osel && onKnobO(e)){
       var p = planePoint(e, FLOOR_Y);
-      od = {rot:true, g:osel, a0:Math.atan2(p.x - osel.position.x*1000, p.z - osel.position.z*1000), ry0:osel.rotation.y, id:e.pointerId};
+      od = {rot:true, g:osel, a0:Math.atan2(p.x - osel.position.x*1000, p.z - osel.position.z*1000), ry0:objRy(osel), id:e.pointerId};
     } else {
       var h = objPick(e);
       if (!h) return false;
@@ -6050,7 +6136,7 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
       var t0 = osel.userData.obj.type, rides = [];
       if (t0 === 'table' || t0 === 'case') objs.forEach(function(b){
         if (b.userData.obj.type !== 'book' || b.position.y < 0.3) return;
-        var c = Math.cos(osel.rotation.y), s = Math.sin(osel.rotation.y), dx = b.position.x - osel.position.x, dz = b.position.z - osel.position.z;
+        var c = Math.cos(objRy(osel)), s = Math.sin(objRy(osel)), dx = b.position.x - osel.position.x, dz = b.position.z - osel.position.z;
         var lx = dx*c - dz*s, lz = dx*s + dz*c, hx = t0 === 'table' ? 0.35 : 0.585, hz = t0 === 'table' ? 0.25 : 0.285;
         if (Math.abs(lx) <= hx && Math.abs(lz) <= hz) rides.push({b:b, ox:dx, oz:dz}); });
       od = {rot:false, g:osel, dx:osel.position.x - q.x, dz:osel.position.z - q.z, id:e.pointerId, rides:rides};
@@ -6066,13 +6152,13 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
       var p = planePoint(e, FLOOR_Y); if (!p) return;
       var a = Math.atan2(p.x - g.position.x*1000, p.z - g.position.z*1000);
       var ry = Math.round((od.ry0 + a - od.a0)/ROT_STEP)*ROT_STEP;
-      if (Math.abs(ry - g.rotation.y) > 1e-6 && objFits(d.type, g.position.x, g.position.z, ry, g, d)) g.rotation.y = ry;
+      if (Math.abs(ry - objRy(g)) > 1e-6 && objFits(d.type, g.position.x, g.position.z, ry, g, d)){ g.userData.ryTo = ry; wake(); }   // eased in frame()
     } else {
       var q = objPlane(e, g.position.y); if (!q) return;
       var nx = q.x + od.dx, nz = q.z + od.dz;
-      if (objFits(d.type, nx, nz, g.rotation.y, g, d)){ g.position.x = nx; g.position.z = nz; }
-      else if (objFits(d.type, nx, g.position.z, g.rotation.y, g, d)) g.position.x = nx;
-      else if (objFits(d.type, g.position.x, nz, g.rotation.y, g, d)) g.position.z = nz;
+      if (objFits(d.type, nx, nz, objRy(g), g, d)){ g.position.x = nx; g.position.z = nz; }
+      else if (objFits(d.type, nx, g.position.z, objRy(g), g, d)) g.position.x = nx;
+      else if (objFits(d.type, g.position.x, nz, objRy(g), g, d)) g.position.z = nz;
       od.rides.forEach(function(r){ r.b.position.x = g.position.x + r.ox; r.b.position.z = g.position.z + r.oz; });
       placeBook(g);
     }
@@ -6100,24 +6186,24 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
   // settings for each kind of object, as in Cafeteria
   var oFile = document.createElement('input'); oFile.type = 'file'; oFile.accept = 'image/*'; oFile.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
   document.body.appendChild(oFile);
-  var oFileCb = null;
+  var oFileCb = null, oFileMax = 0;
   oFile.addEventListener('change', function(){
     var f = oFile.files && oFile.files[0]; oFile.value = ''; if (!f || !oFileCb) return;
-    var cb = oFileCb, rd = new FileReader();
+    var cb = oFileCb, mx = oFileMax || 1600, rd = new FileReader();
     rd.onload = function(){ var im = new Image(); im.onload = function(){
-      var k = Math.min(1, 1600/Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      var k = Math.min(1, mx/Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
       c.width = Math.round(im.naturalWidth*k); c.height = Math.round(im.naturalHeight*k);
       var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
       cb(c.toDataURL('image/jpeg', 0.88)); }; im.src = rd.result; };
     rd.readAsDataURL(f);
   });
-  function pickImage(cb){ oFileCb = cb; oFile.click(); }
-  function imgRow(label, src, onSet, onDel, tall){
+  function pickImage(cb, max){ oFileCb = cb; oFileMax = max || 0; oFile.click(); }
+  function imgRow(label, src, onSet, onDel, tall, max){
     var w = document.createElement('div');
     w.innerHTML = '<div class="up-l">' + label + '</div><div class="up-row"><div class="up-th"' + (tall ? '' : ' style="width:72px;height:41px"') + '></div><button type="button" class="up-b">' + (src ? 'Replace' : 'Upload') + '</button>' + (src ? '<button type="button" class="up-b">Remove</button>' : '') + '</div>';
     if (src) w.querySelector('.up-th').style.backgroundImage = 'url("' + src + '")';
     var bs = w.querySelectorAll('button');
-    bs[0].addEventListener('click', function(){ pickImage(onSet); });
+    bs[0].addEventListener('click', function(){ pickImage(onSet, max); });
     if (bs[1]) bs[1].addEventListener('click', onDel);
     return w;
   }
@@ -6176,6 +6262,22 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
         '<div class="up-l" style="margin-top:0">Size<span>' + mmF(CI.size[0]) + ' × ' + mmF(CI.size[1]) + ' × ' + mmF(CI.size[2]) + ' mm</span></div>' +
         '<p class="up-n">' + d.cad.parts.length + (d.cad.parts.length === 1 ? ' part' : ' parts') + ', designed in CAD mode. To change it, edit it in <a href="cad.html" style="color:var(--accent)">CAD mode</a>, add it to the library and add it here again.</p>';
       body.appendChild(cw2);
+      var fpi = JLO.cadFacePart(d.cad);
+      if (fpi >= 0){      // a raised panel: a picture along one face, made to its flat size
+        var FP = d.cad.parts[fpi], FL = JLO.cadFaceLine(FP.face, d.imgSide), fw = Math.round(FL.len), fh = Math.round(FP.dims.t);
+        var fmm = function(v){ return v.toLocaleString('en-GB'); };
+        body.appendChild(imgRow('Picture on the panel', d.img, function(u){ redo({img:u}); }, function(){ redo({img:null, imgSide:null}); }, false, 4096));
+        var fn = document.createElement('p'); fn.className = 'up-n';
+        fn.innerHTML = 'Make the picture <b>' + fmm(fw) + ' × ' + fmm(fh) + ' mm</b>: the flat size of ' + (FL.curved ? (d.imgSide === 'other' ? 'the convex face' : 'the concave face') : 'this face') + '. It follows the curve and is stretched to fit.';
+        body.appendChild(fn);
+        if (d.img){
+          var ai = new Image(); ai.onload = function(){ var r = ai.naturalWidth/ai.naturalHeight, rf = fw/fh;
+            if (Math.abs(r/rf - 1) > 0.03){ var wn = document.createElement('p'); wn.className = 'up-n'; wn.style.color = '#ffb347';
+              wn.textContent = 'This picture is ' + (r > rf ? 'wider' : 'taller') + ' than the face (' + r.toFixed(2) + ':1 against ' + rf.toFixed(2) + ':1), so it looks ' + (r > rf ? 'squeezed' : 'stretched') + '.';
+              fn.after(wn); } }; ai.src = d.img;
+        }
+        body.appendChild(seg('Face', [['', FL.curved ? 'Concave' : 'Front'], ['other', FL.curved ? 'Convex' : 'Back']], d.imgSide || '', function(v){ redo({imgSide:v || null}); }));
+      }
     } else if (t === 'book'){
       var B = JLO.bookD(d);
       body.appendChild(seg('State', [['0','Closed'],['1','Open'],['raised','Raised']], B.open === 'raised' ? 'raised' : B.open ? '1' : '0', function(v){ redo({open:v === 'raised' ? 'raised' : v === '1' ? true : null}); }));
@@ -6354,11 +6456,11 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
   function itValid(it){ return it.o ? objs.indexOf(it.o) >= 0 : it.u < count; }
   // where an item stands, in millimetres
   function itPos(it){
-    if (it.o) return {x:it.o.position.x*1000, z:it.o.position.z*1000, ry:it.o.rotation.y};
+    if (it.o){ var at = it.o.userData.at; return at ? {x:at.x*1000, z:at.z*1000, ry:at.ry} : {x:it.o.position.x*1000, z:it.o.position.z*1000, ry:objRy(it.o)}; }
     var g = slots[it.u].grp; return {x:g.position.x, z:g.position.z, ry:g.rotation.y, y:g.position.y};
   }
   function itSet(it, x, z, ry, y, lay){
-    if (it.o){ it.o.position.x = x/1000; it.o.position.z = z/1000; it.o.rotation.y = ry; return; }
+    if (it.o){ it.o.position.x = x/1000; it.o.position.z = z/1000; it.o.rotation.y = ry; it.o.userData.ryTo = null; it.o.userData.at = null; return; }
     if (y == null) y = (cust[it.u] && cust[it.u].y) || 0;
     if (lay == null) lay = !!(cust[it.u] && cust[it.u].lay);
     cust[it.u] = {x:x, z:z, ry:ry, y:y, lay:lay}; slideTo[it.u] = null; var g = slots[it.u].grp; g.position.set(x, y, z); g.rotation.y = ry;
@@ -6468,6 +6570,7 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
   // dragging one of several selected items moves them all
   function groupStart(e, it){
     if (msel.length < 2 || !inSel(it)) return false;
+    gfxDone();
     var p = planePoint(e, FLOOR_Y); if (!p) return false;
     mg = {p0:p, id:e.pointerId, items:msel.map(function(q){ return {it:q, s:itPos(q)}; })};
     stage.classList.add('dragging'); stage.setPointerCapture(e.pointerId);
@@ -6488,7 +6591,9 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
     var whole = alignItems && alignItems.every(function(it){ return moved.indexOf(itKey(it)) >= 0; });
     if (!whole) alignMode = null;
     else if (u.rot) alignBase += u.d;
-    applyLayout(); custSync(); histSoon();
+    gfxKeep = true; applyLayout(); gfxKeep = false;
+    if (gfx) gfxDraw(gfx.shown);                 // the turn still easing in carries on after the release
+    custSync(); histSoon();
   }
   // straight line, curve or accordion through the selected items, in their left-to-right order on screen
   function lineUp(m, ws, fzs){
@@ -6629,7 +6734,31 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
     var kx = G.x + Math.sin(gAng)*G.r, kz = G.z + Math.cos(gAng)*G.r;
     return Math.hypot(p.x - kx, p.z - kz) < Math.max(180, G.r*0.08);
   }
+  // gfx: a group turn being drawn. shown eases to to; every item is drawn turned by shown round c
+  var gfx = null, gfxKeep = false;
+  function gfxDraw(a){
+    var c = Math.cos(a), s = Math.sin(a), cx = gfx.c.x, cz = gfx.c.z;
+    gfx.items.forEach(function(q){
+      if (!itValid(q.it)) return;
+      var dx = q.s.x - cx, dz = q.s.z - cz, x = cx + dx*c + dz*s, z = cz - dx*s + dz*c, ry = q.s.ry + a;
+      if (q.it.o){ q.it.o.position.x = x/1000; q.it.o.position.z = z/1000; q.it.o.rotation.y = ry; }
+      else { var g = slots[q.it.u].grp; g.position.x = x; g.position.z = z; g.rotation.y = ry; }
+    });
+  }
+  function gfxStep(k){
+    if (!gfx) return false;
+    var dd = gfx.to - gfx.shown;
+    if (Math.abs(dd) < 0.002){ gfxDone(); return true; }
+    gfx.shown += dd*k; gfxDraw(gfx.shown); objs.forEach(placeBook); custSync();
+    return true;
+  }
+  function gfxDone(){
+    if (!gfx) return; var G = gfx; gfx = null;
+    G.items.forEach(function(q){ if (q.it.o && itValid(q.it)){ var at = q.it.o.userData.at; if (at){ q.it.o.position.x = at.x; q.it.o.position.z = at.z; q.it.o.rotation.y = at.ry; q.it.o.userData.at = null; } } });
+    applyLayout(); objs.forEach(placeBook); custSync();
+  }
   function groupRotStart(e){
+    gfxDone();
     var G = groupRing(), p = planePoint(e, FLOOR_Y);
     mg = {rot:true, id:e.pointerId, c:{x:G.x, z:G.z}, a0:Math.atan2(p.x - G.x, p.z - G.z), g0:gAng, d:0,
       items:G.its.map(function(it, i){ return {it:it, s:G.ps[i]}; })};
@@ -6640,9 +6769,12 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
     var a = Math.atan2(p.x - mg.c.x, p.z - mg.c.z), d = Math.round((a - mg.a0)/ROT_STEP)*ROT_STEP;
     if (d === mg.d) return; mg.d = d;
     var c = Math.cos(d), s = Math.sin(d);
+    var prev = gfx ? gfx.shown : 0;
     mg.items.forEach(function(q){ var dx = q.s.x - mg.c.x, dz = q.s.z - mg.c.z;
-      itSet(q.it, mg.c.x + dx*c + dz*s, mg.c.z - dx*s + dz*c, q.s.ry + d); });
+      itSet(q.it, mg.c.x + dx*c + dz*s, mg.c.z - dx*s + dz*c, q.s.ry + d);
+      if (q.it.o) q.it.o.userData.at = {x:q.it.o.position.x, z:q.it.o.position.z, ry:q.it.o.rotation.y}; });
     gAng = mg.g0 + d;
+    if (!reduce){ gfx = {c:mg.c, items:mg.items, shown:prev, to:d}; gfxDraw(prev); wake(); }   // eased in frame()
     objs.forEach(placeBook); custSync();
   }
   function alignBtns(){
@@ -7197,19 +7329,17 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
     }, 800);
   }
   (function(){
-    // first visit: open the Demo basic composition, so the page does not start empty
-    // (only once, and never over panel text or a project name already kept here)
-    var seen = null, named = null;
-    try { seen = localStorage.getItem('es-basic-demo'); named = localStorage.getItem('es-project-name'); } catch (err) {}
-    if (!(seen || hadSaved || named)){
-      try { localStorage.setItem('es-basic-demo', '1'); } catch (err) {}
-      var el = document.getElementById('demoSession'), d = null;
-      try { d = el && JSON.parse(el.textContent); } catch (err) {}
-      if (d) openSession(d);
-    }
-    // a composition kept from an earlier visit comes back as it was left; Undo starts from it
+    // a composition kept from an earlier visit comes back as it was left; with none kept yet,
+    // the Demo basic composition opens once, so the page does not start empty. Undo starts from it.
     compGet().then(function(c){
-      if (c && c.app === 'exhibition-simulator-session'){
+      var ok = function(d){ return !!d && d.app === 'exhibition-simulator-session'; };
+      var seen = null; try { seen = localStorage.getItem('es-basic-demo'); } catch (err) {}
+      if (!ok(c) && !seen){
+        var el = document.getElementById('demoSession');
+        try { c = el && JSON.parse(el.textContent); } catch (err){ c = null; }
+      }
+      try { localStorage.setItem('es-basic-demo', '1'); } catch (err) {}
+      if (ok(c)){
         hist.busy = true;
         try { openSession(c); } catch (err){}
         setTimeout(function(){ hist.busy = false; clearTimeout(hist.t); hist.cur = null; hist.undo = []; hist.redo = []; histCommit(); }, 450);
@@ -7517,7 +7647,7 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
   }
 
   var last = performance.now(), lastDraw = 0, lastCam = new THREE.Matrix4();
-  function sliding(){ for (var i=0;i<slideTo.length;i++) if (slideTo[i]) return true; return false; }
+  function sliding(){ for (var i=0;i<slideTo.length;i++) if (slideTo[i]) return true; return !!gfx || objs.some(function(o){ return o.userData.ryTo != null; }); }
   function frame(now){
     // the room is hidden behind the panel editor: no need to draw it
     if (ped && ped.open){ last = now; requestAnimationFrame(frame); return; }
@@ -7556,6 +7686,13 @@ const VC=(()=>{ const el=document.getElementById('compass'), S=120, R2=new THREE
         gs.position.x += ddx * kS; gs.position.y += ddy * kS; gs.position.z += ddz * kS; gs.rotation.y += ddr * kS;
       }
     }
+    gfxStep(kS);
+    objs.forEach(function(o){
+      var to = o.userData.ryTo; if (to == null) return;
+      var dr = ((to - o.rotation.y + Math.PI) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI) - Math.PI;
+      if (Math.abs(dr) < 0.002){ o.rotation.y = to; o.userData.ryTo = null; } else o.rotation.y += dr * kS;
+      placeBook(o);
+    });
     apply();
     showCamDist();
     numTagsPos();

@@ -2697,13 +2697,44 @@ function bookBase(x,z,self){ let y=0;
 function placeBook(g){ if(g.userData.obj.type==='book') g.position.y=bookBase(g.position.x,g.position.z,g); }
 // objects designed in CAD mode: parts in mm, y up, base point at the origin on the floor
 const CAD_FIN={white:['#f1f0ec',.55,0],black:['#222428',.45,0],alu:['#c8cdd2',.32,.55],oak:['#c49a6c',.72,0],glass:['#d4ebee',.05,0,.28],acrylic:['#ffffff',.12,0,.6],fabric:['#7b8188',.95,0]};
-const CAD_DIMS={box:['w','h','d'],cyl:['d','h'],tube:['d','t','h'],cone:['d','dt','h'],sphere:['d'],wedge:['w','h','d']};
+const CAD_DIMS={box:['w','h','d'],cyl:['d','h'],tube:['d','t','h'],cone:['d','dt','h'],sphere:['d'],wedge:['w','h','d'],extrude:['w','h','t'],revolve:['d','h']};
 const _cadM=new Map();
 function cadMat(p){ const f=CAD_FIN[p.fin]||CAD_FIN.white, col=/^#[0-9a-f]{6}$/i.test(p.color)?p.color.toLowerCase():f[0], k=(CAD_FIN[p.fin]?p.fin:'white')+col;
   if(!_cadM.has(k)){ const o=f[3]||0; _cadM.set(k,new THREE.MeshStandardMaterial({color:new THREE.Color(col),roughness:f[1],metalness:f[2],transparent:!!o,opacity:o||1,depthWrite:!o,side:o?THREE.DoubleSide:THREE.FrontSide})); }
   return _cadM.get(k); }
-function cadGeo(shape,D){ const q=k=>Math.max(k==='dt'?0:0.001,(+D[k]||0)/1000), seg=40;
+// a shape drawn in CAD mode: outlines with holes (mm), given a thickness
+function cadProf(P,t){ const v=a=>a.map(q=>new THREE.Vector2(q[0]/1000,q[1]/1000));
+  const shapes=(P||[]).map(g=>{ const sh=new THREE.Shape(v(g.o)); (g.h||[]).forEach(h=>sh.holes.push(new THREE.Path(v(h)))); return sh; });
+  const g=new THREE.ExtrudeGeometry(shapes,{depth:t,bevelEnabled:false,curveSegments:1}); g.translate(0,0,-t/2); return g; }
+// half a profile turned round the y axis: outer edges anticlockwise, holes clockwise, sharp corners doubled
+function cadLathe(P){ const ar=a=>{ let t=0; for(let i=0,j=a.length-1;i<a.length;j=i++) t+=(a[j][0]+a[i][0])*(a[j][1]-a[i][1]); return t/2; };
+  const run=(loop,ccw)=>{ let a=loop.map(q=>[Math.max(0,q[0])/1000,q[1]/1000]); if((ar(a)>0)!==ccw) a=a.slice().reverse();
+    const n=a.length, out=[]; for(let i=0;i<=n;i++){ const q=a[i%n], pr=a[(i-1+n)%n], nx=a[(i+1)%n];
+      let d=Math.abs(Math.atan2(nx[1]-q[1],nx[0]-q[0])-Math.atan2(q[1]-pr[1],q[0]-pr[0])); if(d>Math.PI) d=2*Math.PI-d;
+      const v=new THREE.Vector2(q[0],q[1]); out.push(v); if(d>.45&&i>0&&i<n) out.push(v.clone()); }
+    return new THREE.LatheGeometry(out,48); };
+  const gs=[]; (P||[]).forEach(g=>{ gs.push(run(g.o,true)); (g.h||[]).forEach(h=>gs.push(run(h,false))); });
+  const pos=[], nor=[], uv=[]; gs.forEach(g=>{ const q=g.index?g.toNonIndexed():g; pos.push(...q.attributes.position.array); nor.push(...q.attributes.normal.array); uv.push(...q.attributes.uv.array); g.dispose(); if(q!==g) q.dispose(); });
+  const o=new THREE.BufferGeometry(); o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); o.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); o.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); return o; }
+function cadProfClean(P){ if(!Array.isArray(P)) return null;
+  const loop=a=>Array.isArray(a)&&a.length>=3&&a.length<=4000&&a.every(q=>Array.isArray(q)&&q.length===2&&q.every(v=>isFinite(+v)&&Math.abs(+v)<1e6))?a.map(q=>[+q[0],+q[1]]):null;
+  const out=[]; P.slice(0,200).forEach(g=>{ const o=g&&loop(g.o); if(o) out.push({o,h:(Array.isArray(g.h)?g.h:[]).map(loop).filter(Boolean).slice(0,200)}); });
+  return out.length?out:null; }
+// a box or cylinder with no top: walls of thickness wt round a hollow, on a base as thick (same units as the sizes)
+function openGeo(box,w,h,d,wt,seg){ wt=Math.max(Math.min(wt,(box?Math.min(w,d):w)/2*0.98,h*0.98),Math.min(w,h)*0.001);
+  const sh=new THREE.Shape(), ho=new THREE.Path();
+  if(box){ const a=w/2-wt, b=d/2-wt; sh.moveTo(-w/2,-d/2); sh.lineTo(w/2,-d/2); sh.lineTo(w/2,d/2); sh.lineTo(-w/2,d/2); sh.closePath(); ho.moveTo(-a,-b); ho.lineTo(-a,b); ho.lineTo(a,b); ho.lineTo(a,-b); ho.closePath(); }
+  else { sh.absarc(0,0,w/2,0,Math.PI*2,false); ho.absarc(0,0,w/2-wt,0,Math.PI*2,true); }
+  sh.holes.push(ho);
+  const wall=new THREE.ExtrudeGeometry(sh,{depth:h-wt,bevelEnabled:false,curveSegments:seg}); wall.rotateX(-Math.PI/2); wall.translate(0,-h/2+wt,0);
+  const base=box?new THREE.BoxGeometry(w,wt,d):new THREE.CylinderGeometry(w/2,w/2,wt,seg); base.translate(0,-h/2+wt/2,0);
+  const pos=[], nor=[], uv=[]; [wall,base].forEach(g=>{ const q=g.index?g.toNonIndexed():g; pos.push(...q.attributes.position.array); nor.push(...q.attributes.normal.array); uv.push(...q.attributes.uv.array); g.dispose(); if(q!==g) q.dispose(); });
+  const o=new THREE.BufferGeometry(); o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); o.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); o.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); return o; }
+function cadGeo(shape,D,P,O){ const q=k=>Math.max(k==='dt'?0:0.001,(+D[k]||0)/1000), seg=40;
+  if(O>0&&(shape==='box'||shape==='cyl')) return openGeo(shape==='box',shape==='box'?q('w'):q('d'),q('h'),shape==='box'?q('d'):q('d'),O/1000,seg);
   switch(shape){
+    case 'extrude': return cadProf(P,q('t'));
+    case 'revolve': return cadLathe(P);
     case 'cyl': return new THREE.CylinderGeometry(q('d')/2,q('d')/2,q('h'),seg);
     case 'cone': return new THREE.CylinderGeometry(q('dt')/2,q('d')/2,q('h'),seg);
     case 'sphere': return new THREE.SphereGeometry(q('d')/2,seg,seg/2);
@@ -2718,9 +2749,9 @@ function cadGeo(shape,D){ const q=k=>Math.max(k==='dt'?0:0.001,(+D[k]||0)/1000),
 function cadClean(c){
   if(!c||!Array.isArray(c.parts)) return null;
   const v3=a=>Array.isArray(a)&&a.length===3&&a.every(x=>isFinite(+x))?a.map(Number):[0,0,0], parts=[];
-  c.parts.forEach(p=>{ if(!p||!CAD_DIMS[p.shape]) return; const dims={}, fin=CAD_FIN[p.fin]?p.fin:'white';
+  c.parts.forEach(p=>{ if(!p||!CAD_DIMS[p.shape]) return; const dims={}, fin=CAD_FIN[p.fin]?p.fin:'white', drawn=p.shape==='extrude'||p.shape==='revolve', prof=drawn?cadProfClean(p.prof):null; if(drawn&&!prof) return;
     CAD_DIMS[p.shape].forEach(k=>{ const v=+(p.dims||{})[k]; dims[k]=isFinite(v)?Math.max(k==='dt'?0:1,v):(k==='dt'?0:100); });
-    parts.push({name:String(p.name||'').slice(0,60),shape:p.shape,dims,pos:v3(p.pos),rot:v3(p.rot),fin,color:/^#[0-9a-f]{6}$/i.test(p.color)?p.color:CAD_FIN[fin][0]}); });
+    const q={name:String(p.name||'').slice(0,60),shape:p.shape,dims,pos:v3(p.pos),rot:v3(p.rot),fin,color:/^#[0-9a-f]{6}$/i.test(p.color)?p.color:CAD_FIN[fin][0]}; if(prof) q.prof=prof; if((p.shape==='box'||p.shape==='cyl')&&+p.open>0&&+p.open<1e5) q.open=+p.open; parts.push(q); });
   if(!parts.length) return null;
   const out={id:typeof c.id==='string'?c.id.slice(0,40):'',name:String(c.name||'CAD object').slice(0,80),parts};
   if(typeof c.thumb==='string'&&/^data:image\//.test(c.thumb)) out.thumb=c.thumb;
@@ -2730,7 +2761,7 @@ const _cadI=new WeakMap();
 function cadInfo(d){ const c=d&&d.cad; if(!c) return {foot:[0.2,0.2],boxes:[[-0.2,0.2,0,0.4,-0.2,0.2]],h:0.4,size:[0.4,0.4,0.4]};
   if(_cadI.has(c)) return _cadI.get(c);
   const all=new THREE.Box3(), boxes=[];
-  c.parts.forEach(p=>{ const geo=cadGeo(p.shape,p.dims), m=new THREE.Mesh(geo);
+  c.parts.forEach(p=>{ const geo=cadGeo(p.shape,p.dims,p.prof,p.open), m=new THREE.Mesh(geo);
     m.position.set(p.pos[0]/1000,p.pos[1]/1000,p.pos[2]/1000); m.rotation.set(p.rot[0]*Math.PI/180,p.rot[1]*Math.PI/180,p.rot[2]*Math.PI/180); m.updateMatrixWorld(true);
     const b=new THREE.Box3().setFromObject(m); geo.dispose(); all.union(b); boxes.push([b.min.x,b.max.x,Math.max(0,b.min.y),Math.max(0.001,b.max.y),b.min.z,b.max.z]); });
   const I={foot:[Math.max(0.01,Math.abs(all.min.x),Math.abs(all.max.x)),Math.max(0.01,Math.abs(all.min.z),Math.abs(all.max.z))],
@@ -2738,7 +2769,7 @@ function cadInfo(d){ const c=d&&d.cad; if(!c) return {foot:[0.2,0.2],boxes:[[-0.
     size:[all.max.x-all.min.x,all.max.y-Math.min(0,all.min.y),all.max.z-all.min.z]};
   _cadI.set(c,I); return I; }
 function makeCad(d){ const g=new THREE.Group(), c=d&&d.cad; if(!c) return g;
-  c.parts.forEach(p=>{ const m=new THREE.Mesh(cadGeo(p.shape,p.dims),cadMat(p));
+  c.parts.forEach(p=>{ const m=new THREE.Mesh(cadGeo(p.shape,p.dims,p.prof,p.open),cadMat(p));
     m.position.set(p.pos[0]/1000,p.pos[1]/1000,p.pos[2]/1000); m.rotation.set(p.rot[0]*Math.PI/180,p.rot[1]*Math.PI/180,p.rot[2]*Math.PI/180);
     const o=(CAD_FIN[p.fin]||[])[3]; m.castShadow=!o; m.receiveShadow=true; if(o) m.renderOrder=1; g.add(m); });
   const I=cadInfo(d); g.userData.r=Math.max(0.16,Math.hypot(I.foot[0],I.foot[1])+0.04); return g; }
@@ -2786,7 +2817,7 @@ function objFits(type,x,z,rot,self,noObj,d){ d=d||(self&&self.userData.obj);
   // otros objetos: los volúmenes nunca se solapan
   if(!noObj && typeof objects!=='undefined'){ const isB=type==='book', mine=objBoxes(type,x,z,rot,d,isB?bookBase(x,z,self):0);
     for(const o of objects.list){ if(o===self) continue; if((o.userData.obj.type==='book')!==isB) continue;   // los libros se apoyan en mesas y vitrinas
-      const oth=objBoxes(o.userData.obj.type,o.position.x,o.position.z,o.rotation.y,o.userData.obj,o.position.y);
+      const oth=objBoxes(o.userData.obj.type,o.position.x,o.position.z,objRy(o),o.userData.obj,o.position.y);
       for(const A of mine) for(const B of oth) if(obbHit(A,B)) return false; } }
   // contorno de la huella dentro del suelo de la sala (no escalera)
   const ok=(px,pz)=>inRoom(px,pz)&&floorY(px,pz)>-0.01;
@@ -2838,7 +2869,16 @@ function addObj(d){ if(!d||!MAKERS[d.type]) return null; if(d.type==='cad'){ con
   if((d.type==='table'||d.type==='chair')&&d.steel&&d.steel!=='#3f8fdc') g.userData.obj.steel=d.steel; if(d.type==='pubs'&&d.pubs&&d.pubs.some(Boolean)) g.userData.obj.pubs=d.pubs.slice(0,5);
   if(d.type==='case'){ if(d.glass===false) g.userData.obj.glass=false; } if(d.type==='cad') g.userData.obj.cad=d.cad;
   if(d.type==='book'){ const B=bookD(d); Object.assign(g.userData.obj,{bw:B.bw,bh:B.bh,bt:B.bt,open:B.open}); if(B.cover) g.userData.obj.cover=B.cover; } g.traverse(o=>{ if(o.isMesh) o.userData.objRoot=g; }); objRoot.add(g); objects.list.push(g); placeBook(g); updObjShadows(g); return g; }
-function objSer(g){ return {...g.userData.obj, x:+g.position.x.toFixed(3), z:+g.position.z.toFixed(3), rot:+g.rotation.y.toFixed(4)}; }
+// giro animado: el objeto va girando hacia ryTo (se anima en el bucle de dibujo); objRy da el giro final
+const objRy=g=>g.userData.ryTo!=null?g.userData.ryTo:g.rotation.y;
+function objTurn(g,r){ if(matchMedia('(prefers-reduced-motion: reduce)').matches){ g.rotation.y=r; g.userData.ryTo=null; updObjShadows(g); } else g.userData.ryTo=r; wake(); }
+function objSpinStep(dt){ if(typeof objects==='undefined') return false; let any=false; const k=1-Math.exp(-dt*11);
+  for(const g of objects.list){ const to=g.userData.ryTo; if(to==null) continue; any=true;
+    const dr=((to-g.rotation.y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+    if(Math.abs(dr)<0.002){ g.rotation.y=to; g.userData.ryTo=null; updObjShadows(g); } else g.rotation.y+=dr*k;
+    if(g===objects.sel) selObj(g); }
+  return any; }
+function objSer(g){ return {...g.userData.obj, x:+g.position.x.toFixed(3), z:+g.position.z.toFixed(3), rot:+objRy(g).toFixed(4)}; }
 function saveObjs(){ objects.list.forEach(placeBook); objects.list.forEach(updObjShadows); commitHist(); const data=objects.list.map(objSer);
   idbSet('es-cafeteria-objects',data).catch(()=>{});                                                     // completo (con imágenes de pantallas)
   try{ localStorage.setItem('es-cafeteria-objects',JSON.stringify(data.map(d=>(d.img||d.cover)?{...d,img:null,cover:null}:d))); }catch(e){} }
@@ -2856,14 +2896,14 @@ function spawn(type,extra){ const d0={type,...(extra||{})}; if(type==='book'){ /
     if(objFits(type,x,z,0,null,false,d0)&&objects.list.every(g=>Math.hypot(g.position.x-x,g.position.z-z)>0.75)){ cand.x=x; cand.z=z; break; } }
   if(!objFits(type,cand.x,cand.z,0,null,false,d0)){ cand.set(XE/2+0.4,0,(LC+ZS)/2); } const g=addObj({...d0,x:cand.x,z:cand.z,rot:0}); selObj(g); saveObjs(); return g; }
 $('oAddT').onclick=()=>spawn('table'); $('oAddC').onclick=()=>spawn('chair');
-function rot90(g,dir=1){ if(!g) return; const nr=Math.round((g.rotation.y+dir*ROT_STEP)/ROT_STEP)*ROT_STEP, t=g.userData.obj.type;
+function rot90(g,dir=1){ if(!g) return; const nr=Math.round((objRy(g)+dir*ROT_STEP)/ROT_STEP)*ROT_STEP, t=g.userData.obj.type;
   if(!objFits(t,g.position.x,g.position.z,nr,g)){ // probar a separarlo un poco del obstáculo
     let done=false; for(let k=1;k<=12&&!done;k++) for(let a=0;a<8&&!done;a++){ const dx=Math.cos(a*Math.PI/4)*0.05*k, dz=Math.sin(a*Math.PI/4)*0.05*k;
       if(objFits(t,g.position.x+dx,g.position.z+dz,nr,g)){ g.position.x+=dx; g.position.z+=dz; done=true; } }
     if(!done) return; }
-  g.rotation.y=nr; selObj(g); saveObjs(); }
+  objTurn(g,nr); selObj(g); saveObjs(); }
 // duplicar: la copia va al lado (mismo giro), en el primer hueco libre alrededor del original
-function dupObj(g){ if(!g) return; const t=g.userData.obj.type, r=g.rotation.y, [ex,ez]=objExt(t,r,g.userData.obj);
+function dupObj(g){ if(!g) return; const t=g.userData.obj.type, r=objRy(g), [ex,ez]=objExt(t,r,g.userData.obj);
   const wx=ex*2+0.10, wz=ez*2+0.10, x0=g.position.x, z0=g.position.z;
   const cands=[[wx,0],[-wx,0],[0,wz],[0,-wz],[wx,wz],[-wx,wz],[wx,-wz],[-wx,-wz],[2*wx,0],[-2*wx,0],[0,2*wz],[0,-2*wz]];
   for(const [dx,dz] of cands){ if(objFits(t,x0+dx,z0+dz,r,null,false,g.userData.obj)){ const n=addObj({...g.userData.obj,x:x0+dx,z:z0+dz,rot:r}); selObj(n); saveObjs(); return; } }
@@ -2877,7 +2917,7 @@ function scrApply(patch){ const g=objects.sel; if(!g||!CFG_T[g.userData.obj.type
   if(t==='book'&&!objFits('book',g.position.x,g.position.z,g.rotation.y,g,false,nd)){ $('scNote').textContent='Not enough room here for that size.'; return false; }
   if(t==='screen'&&!objFits('screen',g.position.x,g.position.z,g.rotation.y,g,false,nd)){ $('scNote').textContent='Not enough room here for that size.'; return false; }
   $('scNote').textContent='';
-  const x=g.position.x, z=g.position.z, r=g.rotation.y; objRoot.remove(g); updObjShadows(g); objects.list=objects.list.filter(q=>q!==g);
+  const x=g.position.x, z=g.position.z, r=objRy(g); objRoot.remove(g); updObjShadows(g); objects.list=objects.list.filter(q=>q!==g);
   const n=addObj({...nd,x,z,rot:r}); selObj(n); saveObjs(); scrFill(); return true; }
 function scrFill(){ const g=objects.sel; if(!g||!CFG_T[g.userData.obj.type]) return; const d=g.userData.obj, t=d.type;
   $('cfgTitle').textContent=t==='cad'?d.cad.name:CFG_T[t]; $('cfgCad').hidden=t!=='cad'; $('cfgScreen').hidden=t!=='screen'; $('cfgSteel').hidden=!(t==='table'||t==='chair'); $('cfgPubs').hidden=t!=='pubs'; $('cfgCase').hidden=t!=='case'; $('cfgBook').hidden=t!=='book';
@@ -2990,14 +3030,14 @@ function onRing(e){ const g=objects.sel; if(!g||!selRing.visible) return false; 
 const ringAng=(g)=>{ return Math.atan2(-(_fh.z-g.position.z),_fh.x-g.position.x); };
 canvas.addEventListener('pointerdown',e=>{
   if(mode!=='obj'||walk.on||e.button!==0||!onRing(e)) return; const g=objects.sel; setRay(e); ray.ray.intersectPlane(floorPl,_fh);
-  e.stopImmediatePropagation(); e.preventDefault(); tween=null; rdrag={g, a0:ringAng(g), r0:g.rotation.y}; canvas.setPointerCapture(e.pointerId); canvas.style.cursor='grabbing'; },true);
+  e.stopImmediatePropagation(); e.preventDefault(); tween=null; rdrag={g, a0:ringAng(g), r0:objRy(g)}; canvas.setPointerCapture(e.pointerId); canvas.style.cursor='grabbing'; },true);
 canvas.addEventListener('pointermove',e=>{ if(mode!=='obj'||walk.on) return;
   if(!rdrag){ if(!odrag&&e.buttons===0) canvas.style.cursor=onRing(e)?'grab':''; return; }
   setRay(e); if(!ray.ray.intersectPlane(floorPl,_fh)) return; const g=rdrag.g, t=g.userData.obj.type;
   let da=ringAng(g)-rdrag.a0; da=Math.atan2(Math.sin(da),Math.cos(da));
   const nr=rdrag.r0+Math.round(da/ROT_STEP)*ROT_STEP;
-  if(Math.abs(nr-g.rotation.y)>1e-6 && objFits(t,g.position.x,g.position.z,nr,g)){ g.rotation.y=nr; selObj(g); updObjShadows(g); } },true);
-const endR=()=>{ if(rdrag){ const ch=Math.abs(rdrag.g.rotation.y-rdrag.r0)>1e-6; rdrag=null; canvas.style.cursor=''; if(ch) saveObjs(); } };
+  if(Math.abs(nr-objRy(g))>1e-6 && objFits(t,g.position.x,g.position.z,nr,g)) objTurn(g,nr); },true);
+const endR=()=>{ if(rdrag){ const ch=Math.abs(objRy(rdrag.g)-rdrag.r0)>1e-6; rdrag=null; canvas.style.cursor=''; if(ch) saveObjs(); } };
 canvas.addEventListener('pointerup',endR); canvas.addEventListener('pointercancel',endR);
 canvas.addEventListener('pointerdown',e=>{
   if(mode!=='obj'||walk.on||e.button!==0) return; setRay(e);
@@ -3011,7 +3051,7 @@ canvas.addEventListener('pointerdown',e=>{
   odrag={g, dx:g.position.x-_fh.x, dz:g.position.z-_fh.z, rides}; canvas.setPointerCapture(e.pointerId);
 },true);
 canvas.addEventListener('pointermove',e=>{ if(!odrag) return; setRay(e); if(!ray.ray.intersectPlane(floorPl,_fh)) return;
-  const g=odrag.g, t=g.userData.obj.type, r=g.rotation.y, tx=_fh.x+odrag.dx, tz=_fh.z+odrag.dz;
+  const g=odrag.g, t=g.userData.obj.type, r=objRy(g), tx=_fh.x+odrag.dx, tz=_fh.z+odrag.dz;
   // si ya estaba solapado con otro objeto (datos antiguos), se deja salir libremente
   const free=!objFits(t,g.position.x,g.position.z,r,g) && objFits(t,g.position.x,g.position.z,r,g,true);
   // avanzar en pasos de 2 cm para no atravesar nada aunque el ratón vaya rápido
@@ -3484,7 +3524,8 @@ controls.addEventListener('change',wake);
 renderer.setAnimationLoop(()=>{
   const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now;
   // en reposo se conserva el último fotograma (con un redibujado lento por si algo cambió sin avisar)
-  if(!walk.on&&!tween&&!_faded.size&&now-wakeT>600&&now-_lastDraw<400) return;
+  const spinning=objSpinStep(dt);
+  if(!walk.on&&!tween&&!spinning&&!_faded.size&&now-wakeT>600&&now-_lastDraw<400) return;
   _lastDraw=now;
   if(walk.on){ stepWalk(dt); refreshWalkCursor(); updateCompass(); renderer.render(scene,camera); return; }
   if(tween){tween.k=Math.min(1,(performance.now()-tween.t0)/900);const e=1-Math.pow(1-tween.k,3);

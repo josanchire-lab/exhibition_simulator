@@ -178,6 +178,66 @@ input[type=number]:focus,input[type=text]:focus{border-color:var(--accent)}
 #libEmpty{padding:36px 20px;text-align:center;color:var(--muted)}
 #libEmpty[hidden]{display:none}
 
+
+/* ---- Draw mode: outlines drawn in a plane, then given a thickness ---- */
+body.drawing #ribbon{pointer-events:none}
+body.drawing #ribbon .grp:not(.brand){opacity:.35}
+button.wide{width:100%;margin-top:10px;padding:7px 8px;font-size:11.5px;letter-spacing:0}
+#drawOv{position:absolute;inset:0;z-index:30;background:#1c1e22;display:flex;flex-direction:column}
+#drawOv[hidden]{display:none}
+.dw-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#202124;flex:0 0 auto;flex-wrap:wrap}
+.dw-top{border-bottom:1px solid #000}
+.dw-bot{border-top:1px solid #000}
+.dw-bar .seg{display:flex;gap:3px}
+.dw-bar .seg button{padding:6px 10px;font-size:11.5px;letter-spacing:0;border-radius:5px;display:flex;align-items:center;gap:6px;font-weight:500}
+.dw-bar .seg button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dw-tools{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:3px;padding:4px;background:rgba(38,39,43,.97);border:1px solid #3a3c42;border-radius:9px;box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:2}
+.dw-tools button{width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:6px;background:transparent;border-color:transparent}
+.dw-tools button:hover{background:#34363b}
+.dw-tools button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dw-tools button[aria-pressed="true"]{background:var(--pink);border-color:var(--pink);color:#fff}
+.dw-bar .lab{font-size:11px;color:var(--muted);white-space:nowrap}
+.dw-bar label{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);white-space:nowrap}
+.dw-bar input[type=number]{width:70px;padding:5px 6px}
+.dw-bar .gap{flex:1 1 auto}
+.dw-bar .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.dw-bar > button{padding:7px 12px;font-size:11.5px;letter-spacing:0}
+.dw-bar > button.ic{display:flex;align-items:center;gap:6px;padding:6px 10px}
+.dw-bar > button.ic svg,#dPlane button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.dw-bar > button:disabled{opacity:.4;cursor:default}
+#dSnap{display:flex;align-items:center;gap:7px;background:none;border:0;padding:4px;font-weight:400;font-size:12px;letter-spacing:0}
+#dSnap::before{content:"";width:15px;height:15px;border-radius:4px;border:1px solid #4a4d55;background:var(--surface-2)}
+#dSnap[aria-pressed="true"]{color:var(--fg);background:none}
+#dSnap[aria-pressed="true"]::before{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--accent),inset 0 0 0 5px #04210a}
+#dOk{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#dOk:hover{background:var(--accent-hi)}
+.dw-mid{position:relative;flex:1 1 auto;min-height:0}
+#drawCv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+#drawCv.sel{cursor:default}
+#drawCv.pan{cursor:grabbing}
+#dXY,#dHint{display:none!important}
+#dXY{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:150px}
+#dHint{font-size:12px;color:#c4c7cd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 200px}
+#dProps{position:absolute;right:12px;top:12px;width:230px;background:rgba(38,39,43,.97);border:1px solid #3a3c42;border-radius:10px;padding:14px 14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#dProps h4{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+#dProps p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+#dProps .g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#dProps .g2 label{font-size:10.5px;color:var(--muted)}
+#dProps .g2 label span{display:block;margin-bottom:3px}
+#dProps .dSlide label{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted)}
+#dProps .dSlide label span{flex:1 1 auto}
+#dProps .dSlide input[type=number]{width:64px;padding:4px 6px}
+#dProps .dSlide input[type=range]{width:100%;margin:6px 0 2px;accent-color:var(--accent);cursor:pointer}
+#dProps .pf{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#dProps .pf button{height:36px;padding:0;display:grid;place-items:center;border-radius:6px}
+#dProps .pf button svg{width:22px;height:22px}
+#dProps .pf .f{fill:currentColor;stroke:none}
+#dProps .pf .o{fill:none;stroke:currentColor;stroke-width:1.2;stroke-dasharray:2 1.5}
+#dProps .pf button:disabled{opacity:.35;cursor:default}
+#dProps .del{margin-top:12px;width:100%;padding:7px;font-size:11.5px;letter-spacing:0}
+#dProps .del:hover{border-color:#e5604d;color:#ff9a8a;background:transparent}
+#dLen{position:absolute;z-index:3;width:110px}
+#dLen[hidden]{display:none}
 @media (max-width:860px){#ribbon{flex-basis:52px;height:52px}#ribbon>.grp:not(.brand){display:none}#hint{display:none}aside{width:260px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -186,13 +246,6 @@ input[type=number]:focus,input[type=text]:focus{border-color:var(--accent)}
 <div id="app">
   <header id="ribbon">
     <div class="grp brand"><svg class="logo" viewBox="0 0 150 150" aria-hidden="true"><rect width="150" height="150" rx="30" fill="#24091f"/><rect x="4" y="4" width="142" height="142" rx="27" fill="none" stroke="#ff2cd4" stroke-width="5"/><text x="75" y="101" text-anchor="middle" font-family="Roboto,Inter,system-ui,sans-serif" font-size="74" font-weight="500" letter-spacing="-2" fill="#ff2cd4">Es</text></svg><div class="btxt"><h1 id="projTitle" contenteditable="plaintext-only" spellcheck="false" title="Click to rename the object">New object</h1><small class="ref"><button type="button" id="spaceBtn" aria-haspopup="true" aria-expanded="false" title="Go to another space">CAD mode · custom objects<svg class="spChev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></small></div></div>
-    <div id="spaceMenu" role="menu" hidden>
-        <span class="sp cur" role="menuitem" aria-current="page"><b>CAD mode</b></span>
-        <a class="sp" role="menuitem" href="standard.html" target="_blank" rel="noopener"><b>Basic</b></a>
-        <a class="sp" role="menuitem" href="cafeteria.html" target="_blank" rel="noopener"><b>Cafeteria</b></a>
-        <span class="sp off" role="menuitem" aria-disabled="true"><b>Atrium</b><small>Disabled in online mode</small></span>
-        <a class="sp" role="menuitem" href="index.html" target="_blank" rel="noopener"><b>Home</b></a>
-      </div>
     <div class="grp"><div class="row">
       <button class="rb sm" id="bNew" type="button" title="Start a new, empty object (Undo brings the old one back)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>New</button>
       <button class="rb sm" id="bSave" type="button" title="Save the object to a file (Ctrl/⌘+S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3"/><rect x="8" y="13" width="8" height="5" rx=".5"/></svg>Save</button>
@@ -228,6 +281,13 @@ input[type=number]:focus,input[type=text]:focus{border-color:var(--accent)}
       <button class="rb" id="helpBtn" type="button" aria-expanded="false" title="How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.4M12 17v.5"/></svg>How it works</button>
     </div><div class="cap">Help</div></div>
   </header>
+<div id="spaceMenu" role="menu" hidden>
+        <span class="sp cur" role="menuitem" aria-current="page"><b>CAD mode</b></span>
+        <a class="sp" role="menuitem" href="standard.html" target="_blank" rel="noopener"><b>Basic</b></a>
+        <a class="sp" role="menuitem" href="cafeteria.html" target="_blank" rel="noopener"><b>Cafeteria</b></a>
+        <span class="sp off" role="menuitem" aria-disabled="true"><b>Atrium</b><small>Disabled in online mode</small></span>
+        <a class="sp" role="menuitem" href="index.html" target="_blank" rel="noopener"><b>Home</b></a>
+      </div>
 
   <main>
     <div id="stage">
@@ -263,6 +323,7 @@ input[type=number]:focus,input[type=text]:focus{border-color:var(--accent)}
         <input type="text" id="pName" maxlength="60" aria-label="Part name">
         <span class="lbl">Size, mm</span>
         <div class="g3" id="pDims"></div>
+        <button type="button" id="pEditShape" class="wide" hidden title="Open the outline in Draw mode to change it">Edit shape</button>
         <span class="lbl">Position, mm <small style="text-transform:none;letter-spacing:0;font-weight:400">(centre of the part)</small></span>
         <div class="g3">
           <label><span>X</span><input type="number" step="1" data-k="pos" data-i="0"></label>
@@ -291,6 +352,47 @@ input[type=number]:focus,input[type=text]:focus{border-color:var(--accent)}
         <div class="sw" id="mFin"></div>
       </section>
     </aside>
+    <div id="drawOv" role="dialog" aria-label="Draw a shape" hidden>
+      <div class="dw-bar dw-top">
+        <span id="dXY"></span>
+        <span id="dHint"></span>
+        <span id="dPlaneBox" style="display:flex;align-items:center;gap:6px"><span class="lab">Draw on</span>
+          <span class="seg" id="dPlane"><button type="button" data-pl="front" aria-pressed="true" title="The shape stands up, like a panel seen from the front"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="14" rx="1"/><path d="M3 21h18"/></svg>Standing</button><button type="button" data-pl="floor" aria-pressed="false" title="The shape lies flat, like a top seen from above"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15 10 11l11 3-7 5z"/><path d="M3 15v2l11 4 7-5v-2" opacity=".55"/></svg>Lying flat</button><button type="button" data-pl="wall" aria-pressed="false" title="Draw on the floor the line a panel follows, straight or curved: it rises to the height below"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21c3-5 9-7 16-7"/><path d="M4 11c3-5 9-7 16-7" opacity=".6"/><path d="M4 21V11M20 14V4"/></svg>Raised panel</button><button type="button" data-pl="revolve" aria-pressed="false" title="Draw half a profile beside the axis: it turns round it, like a vase, a column or a round base"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18" stroke-dasharray="2 2"/><path d="M12 4h3c0 3-2 4-2 7s3 3 3 6v3h-4"/><path d="M12 4H9c0 3 2 4 2 7s-3 3-3 6v3h4" opacity=".45"/></svg>Turned</button></span></span>
+        <label id="dHeightBox" style="display:none">Height, mm <input type="number" id="dHeight" min="1" step="1" value="2000"></label>
+        <label id="dRadBox" style="display:none" title="Rounds the sharp corners of the line: the radius on the inside of the panel. 0 keeps them sharp.">Corners, mm <input type="number" id="dRad" min="0" step="1" value="0"></label>
+        <label id="dThickBox">Thickness, mm <input type="number" id="dThick" min="1" step="1" value="18"></label>
+        <span class="sep"></span>
+        <label title="Sides of the next polygon">Sides <input type="number" id="dSides" min="3" max="24" step="1" value="6"></label>
+        <span class="sep"></span>
+        <span class="lab">Grid</span>
+        <div class="seg" id="dGrid">
+          <button type="button" data-g="1" aria-pressed="false">1</button>
+          <button type="button" data-g="5" aria-pressed="false">5</button>
+          <button type="button" data-g="10" aria-pressed="true">10</button>
+          <button type="button" data-g="50" aria-pressed="false">50 mm</button>
+        </div>
+        <button type="button" id="dSnap" aria-pressed="true" title="Points snap to the grid and to other points (hold Alt to place freely)">Snap</button>
+        <span class="gap"></span>
+        <button type="button" id="dUndo" class="ic" title="Undo the last change (Ctrl/⌘+Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+        <button type="button" id="dRedo" class="ic" title="Redo (Ctrl/⌘+Shift+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>Redo</button>
+        <button type="button" id="dClear" class="ic" title="Remove every shape"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>Clear</button>
+        <span class="sep"></span>
+        <button type="button" id="dCancel">Cancel</button>
+        <button type="button" id="dOk">Create part</button>
+      </div>
+      <div class="dw-mid">
+        <canvas id="drawCv"></canvas>
+          <div class="dw-tools" role="toolbar" aria-label="Drawing tools">
+            <button aria-label="Select" type="button" data-dt="select" aria-pressed="false" title="Select: select, move and delete shapes; drag a point to change an outline. Shift-click to select several and combine them (V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 14 8-6 2-3 6z"/></svg></button>
+            <button aria-label="Lines &amp; curves" type="button" data-dt="line" aria-pressed="true" title="Lines &amp; curves: click for a sharp point, drag for a curve; Enter or double-click ends the line, its first point closes it (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 10 6l5 9 5-8"/><circle cx="4" cy="18" r="1.2"/><circle cx="10" cy="6" r="1.2"/><circle cx="15" cy="15" r="1.2"/></svg></button>
+            <button aria-label="Rectangle" type="button" data-dt="rect" aria-pressed="false" title="Rectangle: drag from corner to corner (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1"/></svg></button>
+            <button aria-label="Circle" type="button" data-dt="circ" aria-pressed="false" title="Circle: drag from the centre (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg></button>
+            <button aria-label="Polygon" type="button" data-dt="ngon" aria-pressed="false" title="Polygon: drag from the centre (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 7 4v8l-7 4-7-4V8z"/></svg></button>
+        </div>
+        <div id="dProps"></div>
+        <input type="number" id="dLen" min="1" step="1" placeholder="Length, mm" hidden>
+      </div>
+    </div>
   </main>
 </div>
 
@@ -302,6 +404,7 @@ input[type=number]:focus,input[type=text]:focus{border-color:var(--accent)}
     <h3>How it works</h3>
     <ol>
       <li><b>Add parts.</b> Click a shape in the bar on the left: box, panel, cylinder, tube, cone, sphere or wedge. It lands on the floor, next to what is already there.</li>
+      <li><b>Draw your own.</b> <b>Draw</b> opens a flat drawing board with a grid in millimetres. Draw closed shapes with lines and curves (click for a sharp point, drag for a curve), rectangles, circles and polygons; a shape inside another becomes a hole. Choose whether the part stands up, lies flat with a thickness, is a <b>raised panel</b> (draw on the floor the line it follows, straight or curved, and give it a height), or is <b>turned</b>: half a profile drawn beside the axis turns round it, for vases, columns or round bases. Then press <b>Create part</b>. <b>Edit shape</b>, in the panel, opens it again.</li>
       <li><b>Size and place them.</b> Click a part to select it. Type its size, position and rotation in millimetres and degrees in the panel on the right, or drag the handles: <b>Move</b> (W), <b>Rotate</b> (E) and <b>Resize</b> (R). With <b>Snap</b> on, parts move in the step chosen in the Object panel and turn in 15° steps.</li>
       <li><b>Finish.</b> Each part has a finish (white, black, aluminium, oak, glass, acrylic or fabric) and a colour you can change with the <b>+</b> swatch.</li>
       <li><b>Several parts.</b> Shift-click, or Ctrl/⌘+A, to select several. Move or turn them together, line them up with the buttons in the Selection panel, or give them all the same finish. <b>Duplicate</b> (Ctrl/⌘+D) and <b>Delete</b> (Del) work on the whole selection.</li>
@@ -344,6 +447,10 @@ const SHAPES = {
   cone:   { name:'Cone',     dims:[['d','Base ⌀'],['dt','Top ⌀'],['h','Height']],      def:{ d:500, dt:0, h:700 } },
   sphere: { name:'Sphere',   dims:[['d','Diameter']],                                  def:{ d:500 } },
   wedge:  { name:'Wedge',    dims:[['w','Width'],['h','Height'],['d','Depth']],        def:{ w:600, h:400, d:600 } },
+  // drawn in Draw mode: an outline (with holes) given a thickness. prof: [{o:[[x,y]…], h:[[[x,y]…]…]}…] in mm, centred on its box
+  extrude:{ name:'Drawn shape', dims:[['w','Width'],['h','Height'],['t','Thickness']], def:{ w:100, h:100, t:18 } },
+  // half a profile turned round the y axis: prof as above, x the distance from the axis, y centred
+  revolve:{ name:'Turned shape', dims:[['d','Diameter'],['h','Height']], def:{ d:100, h:100 } },
 };
 // what the Add bar offers: a shape with its starting size, name and finish
 const ADDS = [
@@ -433,7 +540,12 @@ const orbit = new OrbitControls(camera, renderer.domElement);
 orbit.screenSpacePanning = true;
 orbit.mouseButtons = { LEFT:THREE.MOUSE.ROTATE, MIDDLE:THREE.MOUSE.DOLLY, RIGHT:THREE.MOUSE.PAN };
 orbit.target.set(0, 500, 0);
-orbit.addEventListener('change', wake);
+orbit.maxPolarAngle = Math.PI / 2;      // the camera never looks up from under the floor
+orbit.addEventListener('change', () => {  // nor goes down through it: panning stops at the floor
+  const lift = Math.max(-orbit.target.y, 1 - camera.position.y, 0);
+  if (lift > 0) { orbit.target.y += lift; camera.position.y += lift; }
+  wake();
+});
 orbit.addEventListener('start', () => setView(null));
 
 const tc = new TransformControls(camera, renderer.domElement);
@@ -445,9 +557,52 @@ scene.add(tc);
 const pivot = new THREE.Object3D(); scene.add(pivot);
 
 /* ================= geometry and materials ================= */
-function geoOf(shape, D) {
+// a drawn outline as a solid: k scales mm to the scene's units
+function profGeo(P, t, k = 1) {
+  const v = a => a.map(([x, y]) => new THREE.Vector2(x * k, y * k));
+  const shapes = (P || []).map(g => { const sh = new THREE.Shape(v(g.o)); (g.h || []).forEach(h => sh.holes.push(new THREE.Path(v(h)))); return sh; });
+  const g = new THREE.ExtrudeGeometry(shapes, { depth:t * k, bevelEnabled:false, curveSegments:1 });
+  g.translate(0, 0, -t * k / 2); return g;
+}
+// half a profile turned round the y axis. Outer edges run anticlockwise and holes clockwise, so every
+// surface faces out of the material; sharp corners get their points twice, so they stay sharp
+function latheGeo(P, k = 1, seg = 64) {
+  const area2 = a => { let t = 0; for (let i = 0, j = a.length - 1; i < a.length; j = i++) t += (a[j][0] + a[i][0]) * (a[j][1] - a[i][1]); return t / 2; };
+  const run = (loop, ccw) => {
+    let a = loop.map(([x, y]) => [Math.max(0, x), y]);
+    if ((area2(a) > 0) !== ccw) a = a.slice().reverse();
+    const n = a.length, out = [];
+    for (let i = 0; i <= n; i++) {
+      const q = a[i % n], pr = a[(i - 1 + n) % n], nx = a[(i + 1) % n];
+      let d = Math.abs(Math.atan2(nx[1] - q[1], nx[0] - q[0]) - Math.atan2(q[1] - pr[1], q[0] - pr[0])); if (d > Math.PI) d = 2 * Math.PI - d;
+      const v = new THREE.Vector2(q[0] * k, q[1] * k); out.push(v); if (d > .45 && i > 0 && i < n) out.push(v.clone());
+    }
+    return new THREE.LatheGeometry(out, seg);
+  };
+  const parts = []; (P || []).forEach(g => { parts.push(run(g.o, true)); (g.h || []).forEach(h => parts.push(run(h, false))); });
+  // one geometry from all of them
+  const pos = [], nor = [], uv = [];
+  parts.forEach(g => { const q = g.index ? g.toNonIndexed() : g; pos.push(...q.attributes.position.array); nor.push(...q.attributes.normal.array); uv.push(...q.attributes.uv.array); g.dispose(); if (q !== g) q.dispose(); });
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); out.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  return out;
+}
+// a box or cylinder with no top: walls of thickness wt round a hollow, on a base as thick (same units as the sizes)
+function openGeo(box,w,h,d,wt,seg){ wt=Math.max(Math.min(wt,(box?Math.min(w,d):w)/2*0.98,h*0.98),Math.min(w,h)*0.001);
+  const sh=new THREE.Shape(), ho=new THREE.Path();
+  if(box){ const a=w/2-wt, b=d/2-wt; sh.moveTo(-w/2,-d/2); sh.lineTo(w/2,-d/2); sh.lineTo(w/2,d/2); sh.lineTo(-w/2,d/2); sh.closePath(); ho.moveTo(-a,-b); ho.lineTo(-a,b); ho.lineTo(a,b); ho.lineTo(a,-b); ho.closePath(); }
+  else { sh.absarc(0,0,w/2,0,Math.PI*2,false); ho.absarc(0,0,w/2-wt,0,Math.PI*2,true); }
+  sh.holes.push(ho);
+  const wall=new THREE.ExtrudeGeometry(sh,{depth:h-wt,bevelEnabled:false,curveSegments:seg}); wall.rotateX(-Math.PI/2); wall.translate(0,-h/2+wt,0);
+  const base=box?new THREE.BoxGeometry(w,wt,d):new THREE.CylinderGeometry(w/2,w/2,wt,seg); base.translate(0,-h/2+wt/2,0);
+  const pos=[], nor=[], uv=[]; [wall,base].forEach(g=>{ const q=g.index?g.toNonIndexed():g; pos.push(...q.attributes.position.array); nor.push(...q.attributes.normal.array); uv.push(...q.attributes.uv.array); g.dispose(); if(q!==g) q.dispose(); });
+  const o=new THREE.BufferGeometry(); o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); o.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); o.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); return o; }
+function geoOf(shape, D, P, O) {
   const seg = 48;
+  if (O > 0 && (shape === 'box' || shape === 'cyl')) return openGeo(shape === 'box', shape === 'box' ? D.w : D.d, D.h, D.d, O, seg);
   switch (shape) {
+    case 'extrude': return profGeo(P, D.t);
+    case 'revolve': return latheGeo(P);
     case 'cyl':    return new THREE.CylinderGeometry(D.d / 2, D.d / 2, D.h, seg);
     case 'cone':   return new THREE.CylinderGeometry(Math.max(0, D.dt) / 2, D.d / 2, D.h, seg);
     case 'sphere': return new THREE.SphereGeometry(D.d / 2, seg, seg / 2);
@@ -479,7 +634,7 @@ function place(m, p) {
   m.scale.set(1, 1, 1);
 }
 function buildMesh(p) {
-  const m = new THREE.Mesh(geoOf(p.shape, p.dims), matOf(p));
+  const m = new THREE.Mesh(geoOf(p.shape, p.dims, p.prof, p.open), matOf(p));
   m.castShadow = true; m.receiveShadow = true; m.userData.id = p.id;
   const f = FIN[p.fin]; if (f && f.o) { m.castShadow = false; m.renderOrder = 1; }
   place(m, p);
@@ -608,6 +763,9 @@ tc.addEventListener('objectChange', () => {
     const d = pivot.matrixWorld.clone().multiply(dragStart.pivotInv), s = new THREE.Vector3();
     sel.forEach((id, i) => { const m = meshes.get(id); new THREE.Matrix4().multiplyMatrices(d, dragStart.mats[i]).decompose(m.position, m.quaternion, s); });
   }
+  // a part being moved, turned or resized stops on the floor
+  const lo = Math.min(...sel.map(id => meshBox(meshes.get(id)).min.y));
+  if (lo < 0) { sel.forEach(id => { meshes.get(id).position.y -= lo; }); if (sel.length > 1) { pivot.position.y -= lo; pivot.updateMatrixWorld(true); } }
   refreshBox(); livePanel();
 });
 tc.addEventListener('mouseUp', () => {
@@ -626,6 +784,8 @@ function bakeScale(p, s) {
   const q = v => Math.max(1, snapOn ? Math.max(step, Math.round(v / step) * step) : Math.round(v));
   const most = (...a) => a.reduce((x, y) => Math.abs(y - 1) > Math.abs(x - 1) ? y : x, 1);
   const D = p.dims;
+  if (p.shape === 'revolve') { const d0 = D.d, h0 = D.h, k = most(s.x, s.z); D.d = q(D.d * k); D.h = q(D.h * s.y); profScale(p, D.d / d0, D.h / h0); return; }
+  if (p.shape === 'extrude') { const w0 = D.w, h0 = D.h; D.w = q(D.w * s.x); D.h = q(D.h * s.y); D.t = q(D.t * s.z); profScale(p, D.w / w0, D.h / h0); return; }
   if (p.shape === 'box' || p.shape === 'wedge') { D.w = q(D.w * s.x); D.h = q(D.h * s.y); D.d = q(D.d * s.z); }
   else if (p.shape === 'sphere') { D.d = q(D.d * most(s.x, s.y, s.z)); }
   else { const k = most(s.x, s.z); D.d = q(D.d * k); if ('dt' in D) D.dt = D.dt ? q(D.dt * k) : 0; D.h = q(D.h * s.y); }
@@ -650,7 +810,15 @@ renderer.domElement.addEventListener('pointerup', e => {
 /* ================= history and autosave ================= */
 let hist = [], hi = -1;
 const snap = () => JSON.stringify({ id:doc.id, name:doc.name, parts:doc.parts });
+// nothing goes under the floor: a part whose lowest point is below it is raised onto it
+function aboveFloor() {
+  let moved = false;
+  doc.parts.forEach(p => { const m = meshes.get(p.id); if (!m) return; const y = meshBox(m).min.y;
+    if (y < -.05) { p.pos[1] = r1(p.pos[1] - y); place(m, p); moved = true; } });
+  return moved;
+}
 function commit() {
+  if (aboveFloor()) { attach(); refreshBox(); livePanel(); }
   const s = snap(); if (hist[hi] === s) return;
   hist = hist.slice(0, hi + 1); hist.push(s); if (hist.length > 200) hist.shift(); hi = hist.length - 1;
   undoUi(); try { localStorage.setItem(CUR_KEY, s); } catch (e) {}
@@ -752,7 +920,7 @@ function panel() {
     const li = document.createElement('li'); li.className = sel.includes(p.id) ? 'on' : '';
     const sw = document.createElement('i'); sw.style.background = p.color;
     const nm = document.createElement('span'); nm.textContent = p.name;
-    const sz = document.createElement('small'); sz.textContent = SHAPES[p.shape].name;
+    const sz = document.createElement('small'); sz.textContent = p.src && p.src.plane === 'wall' ? 'Raised panel' : SHAPES[p.shape].name;
     li.append(sw, nm, sz);
     li.addEventListener('click', e => setSel(e.shiftKey ? (sel.includes(p.id) ? sel.filter(x => x !== p.id) : [...sel, p.id]) : [p.id]));
     ul.appendChild(li);
@@ -762,20 +930,74 @@ function panel() {
   $('multiSec').hidden = sel.length < 2;
   if (sel.length === 1) {
     const p = partOf(sel[0]);
-    $('pShape').textContent = SHAPES[p.shape].name;
+    $('pShape').textContent = p.src && p.src.plane === 'wall' ? 'Raised panel' : SHAPES[p.shape].name;
     $('pName').value = p.name;
     const box = $('pDims'); box.innerHTML = '';
+    const PL = p.src && p.src.plane, LAB = PL === 'wall' ? { h:'Depth', t:'Height' } : PL === 'floor' ? { h:'Depth' } : {};
     SHAPES[p.shape].dims.forEach(([k, lab]) => {
       const l = document.createElement('label'), s = document.createElement('span'), i = document.createElement('input');
-      s.textContent = lab; i.type = 'number'; i.min = k === 'dt' ? 0 : 1; i.step = 1; i.value = p.dims[k];
+      s.textContent = LAB[k] || lab; i.type = 'number'; i.min = k === 'dt' ? 0 : 1; i.step = 1; i.value = p.dims[k];
       i.addEventListener('change', () => {
         let v = parseFloat(i.value); const lo = k === 'dt' ? 0 : 1;
         if (!isFinite(v)) { i.value = p.dims[k]; return; }
-        v = Math.max(lo, r1(v)); p.dims[k] = v; i.value = v;
+        v = Math.max(lo, r1(v));
+        if (p.shape === 'extrude' && (k === 'w' || k === 'h')) profScale(p, k === 'w' ? v / p.dims.w : 1, k === 'h' ? v / p.dims.h : 1);
+        if (p.shape === 'revolve') profScale(p, k === 'd' ? v / p.dims.d : 1, k === 'h' ? v / p.dims.h : 1);
+        p.dims[k] = v; i.value = v;
         rebuild(p); tc.attach(meshes.get(p.id)); refreshBox(); commit();
       });
       l.append(s, i); box.appendChild(l);
     });
+    if (PL === 'wall') {         // a raised panel: its thickness, kept along the line it follows
+      const l = document.createElement('label'), sp = document.createElement('span'), i = document.createElement('input');
+      const TS = [...new Set(p.src.shapes.map(sh => wallTh(sh, p.src.t)))];
+      sp.textContent = 'Thickness'; i.title = 'Sets the thickness of every line of the panel. Edit shape sets each line on its own.'; i.type = 'number'; i.min = 1; i.step = 1; i.value = TS.length === 1 ? TS[0] : ''; if (TS.length > 1) i.placeholder = 'mixed';
+      i.addEventListener('change', () => {
+        const v = Math.max(1, r1(parseFloat(i.value)));
+        if (!isFinite(v)) { i.value = p.src.t; return; }
+        const t0 = p.src.t, keep = JSON.stringify(p.src.shapes); p.src.t = v; p.src.shapes.forEach(sh => delete sh.t);
+        if (!wallRebuild(p)) { p.src.t = t0; p.src.shapes = JSON.parse(keep); i.value = t0; return; }
+        rebuild(p); tc.attach(meshes.get(p.id)); refreshBox(); panel(); commit();
+      });
+      l.append(sp, i); box.appendChild(l);
+      const l2 = document.createElement('label'), sp2 = document.createElement('span'), i2 = document.createElement('input');
+      sp2.textContent = 'Corner radius'; const RS = [...new Set(p.src.shapes.flatMap(sh => [sh.r != null ? sh.r : p.src.r || 0, ...(sh.rad || []).filter(v => v != null)]))];
+      i2.type = 'number'; i2.min = 0; i2.step = 1; i2.value = RS.length === 1 ? RS[0] : ''; if (RS.length > 1) i2.placeholder = 'mixed';
+      i2.title = 'Rounds every sharp corner of the panel: the radius on its inside. 0 keeps them sharp. Edit shape sets each corner on its own.';
+      i2.addEventListener('change', () => {
+        const v = Math.max(0, r1(parseFloat(i2.value)));
+        if (!isFinite(v)) { i2.value = p.src.r || 0; return; }
+        const r0 = p.src.r || 0, keep = JSON.stringify(p.src.shapes); p.src.r = v; p.src.shapes.forEach(sh => { delete sh.r; delete sh.rad; });
+        if (!wallRebuild(p)) { p.src.r = r0; p.src.shapes = JSON.parse(keep); i2.value = r0; return; }
+        rebuild(p); tc.attach(meshes.get(p.id)); refreshBox(); panel(); commit();
+      });
+      l2.append(sp2, i2); box.appendChild(l2);
+    }
+    if (p.shape === 'box' || p.shape === 'cyl') {   // open top: hollow, with walls and a base of the thickness given
+      const l = document.createElement('label'), sp = document.createElement('span'), c = document.createElement('input');
+      l.style.cssText = 'grid-column:1/-1;flex-direction:row;align-items:center;gap:8px;display:flex;margin-top:4px';
+      c.type = 'checkbox'; c.checked = p.open > 0; sp.textContent = 'Open top (hollow)';
+      c.addEventListener('change', () => { if (c.checked) p.open = Math.max(1, Math.min(18, Math.round(Math.min(p.shape === 'box' ? Math.min(p.dims.w, p.dims.d) : p.dims.d, p.dims.h) / 4))); else delete p.open;
+        rebuild(p); tc.attach(meshes.get(p.id)); refreshBox(); panel(); commit(); });
+      l.append(c, sp); box.appendChild(l);
+      if (p.open > 0) {
+        const l2 = document.createElement('label'), sp2 = document.createElement('span'), i2 = document.createElement('input');
+        sp2.textContent = 'Wall'; i2.type = 'number'; i2.min = 1; i2.step = 1; i2.value = p.open; i2.title = 'Thickness of the walls and the base, mm';
+        i2.addEventListener('change', () => { const v = r1(parseFloat(i2.value)); if (!(v > 0)) { i2.value = p.open; return; }
+          p.open = v; rebuild(p); tc.attach(meshes.get(p.id)); refreshBox(); commit(); });
+        l2.append(sp2, i2); box.appendChild(l2);
+      }
+    }
+    const WF = wallFace(p);
+    if (WF) {
+      const n = document.createElement('p'), f = v => Math.round(v).toLocaleString('en-GB');
+      n.className = 'pFlat'; n.style.cssText = 'grid-column:1/-1;margin:2px 0 0;font-size:11.5px;line-height:1.45;color:var(--muted)';
+      n.innerHTML = WF.curved
+        ? `Flat face, for a picture: <b style="color:var(--fg)">${f(WF.concave)} × ${f(p.dims.t)} mm</b> on the concave side, ${f(WF.convex)} × ${f(p.dims.t)} mm on the other.`
+        : `Flat face, for a picture: <b style="color:var(--fg)">${f(WF.concave)} × ${f(p.dims.t)} mm</b>.`;
+      box.appendChild(n);
+    }
+    $('pEditShape').hidden = !p.prof;
     livePanel();
     swatches($('pFin'), [p.id]);
     $('pFinName').textContent = (FIN[p.fin] || FIN.white).name + (p.color.toLowerCase() !== (FIN[p.fin] || FIN.white).color ? ' · own colour' : '');
@@ -834,7 +1056,9 @@ document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click'
 function fileData() {
   const b = objBox(), s = b.isEmpty() ? new THREE.Vector3() : b.getSize(new THREE.Vector3());
   return { app:APP, version:1, units:'mm', id:doc.id, name:doc.name, saved:new Date().toISOString(),
-    size:[Math.round(s.x), Math.round(s.y), Math.round(s.z)], parts:doc.parts };
+    size:[Math.round(s.x), Math.round(s.y), Math.round(s.z)],
+    // a raised panel also carries the line its faces follow, so the spaces can lay a picture on one
+    parts:doc.parts.map(p => { const f = wallFace(p); return f ? Object.assign({}, p, { face:{ pts:f.pts, closed:f.closed, t:f.t } }) : p; }) };
 }
 function save() {
   const a = document.createElement('a');
@@ -848,12 +1072,18 @@ function cleanParts(list) {
   const out = [];
   for (const p of list) {
     if (!p || !SHAPES[p.shape]) continue;
+    const drawn = p.shape === 'extrude' || p.shape === 'revolve', prof = drawn ? profClean(p.prof) : null;
+    if (drawn && !prof) continue;
     const dims = {};
     for (const [k] of SHAPES[p.shape].dims) { const v = +(p.dims || {})[k]; dims[k] = isFinite(v) ? Math.max(k === 'dt' ? 0 : 1, v) : SHAPES[p.shape].def[k]; }
     const v3 = a => Array.isArray(a) && a.length === 3 && a.every(x => isFinite(+x)) ? a.map(Number) : [0, 0, 0];
     const fin = FIN[p.fin] ? p.fin : 'white';
     out.push({ id:typeof p.id === 'string' ? p.id : uid(), name:String(p.name || SHAPES[p.shape].name).slice(0, 60), shape:p.shape, dims,
       pos:v3(p.pos), rot:v3(p.rot), fin, color:/^#[0-9a-f]{6}$/i.test(p.color) ? p.color : FIN[fin].color });
+    if ((p.shape === 'box' || p.shape === 'cyl') && +p.open > 0 && +p.open < 1e5) out[out.length - 1].open = +p.open;
+    if (prof) { const b = profBox(prof), q = out[out.length - 1]; q.prof = prof; q.dims.h = r1(b.h);
+      const src = srcClean(p.src); if (src) q.src = src;
+      if (p.shape === 'revolve') q.dims.d = r1(Math.max(1, b.x1) * 2); else q.dims.w = r1(b.w); }
   }
   return out;
 }
@@ -933,6 +1163,12 @@ function libUi() {
   tscene.add(new THREE.HemisphereLight(0xffffff, 0x6b7784, 2.2));
   const dl = new THREE.DirectionalLight(0xffffff, 2.4); dl.position.set(-2, 3, 2.2); tscene.add(dl);
   thumbR.setPixelRatio(1); thumbR.setSize(S, S); thumbR.setClearColor(0x2f3136);
+  { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'dslot'; bt.id = 'bDraw';
+    bt.title = 'Draw with lines, curves and shapes: a part standing up, lying flat, a raised panel or a turned shape';
+    const im = document.createElement('span'); im.className = 'im';
+    im.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 104"><g stroke="#9a9ea8" stroke-width="1.5" fill="#9a9ea8"><path d="M18 60 26 20M86 60 78 20"/><circle cx="26" cy="20" r="3"/><circle cx="78" cy="20" r="3"/></g><path d="M18 60C26 20 78 20 86 60" fill="none" stroke="#e4e7ea" stroke-width="4" stroke-linecap="round"/><g fill="#e4e7ea"><rect x="13" y="55" width="10" height="10" rx="1.5"/><rect x="81" y="55" width="10" height="10" rx="1.5"/></g></svg>')}")`;
+    im.style.backgroundSize = '100%';
+    bt.append(im, 'Draw'); bt.addEventListener('click', () => openDraw(null)); $('dList').appendChild(bt); }
   ADDS.forEach(a => {
     const p = { shape:a.shape, dims:{ ...SHAPES[a.shape].def, ...(a.dims || {}) }, pos:[0, 0, 0], rot:[0, 0, 0], fin:a.fin, color:a.fin === 'alu' ? '#d5dade' : '#e4e7ea' };
     const m = buildMesh(p); tscene.add(m);
@@ -950,6 +1186,819 @@ function libUi() {
     $('dList').appendChild(bt);
   });
 })();
+
+
+/* ================= Draw mode: outlines drawn in a plane, given a thickness ================= */
+// shapes: {k:'poly', pts:[[x,y]…]} | {k:'rect', x, y, w, h} | {k:'circ', cx, cy, r} | {k:'ngon', cx, cy, r, n}, in mm, y up
+const DR = { plane:'front', shapes:[], sel:-1, multi:[], tool:'line', lineCv:[], pen:null, grid:10, snap:true, sc:.25, ox:0, oy:0,
+  cur:null, hitPt:null, line:null, drag:null, pan:null, hist:[], edit:null, w:0, h:0 };
+const dcv = $('drawCv'), dctx = dcv.getContext('2d');
+// what is being drawn: front (standing), floor (lying flat), wall (a path raised from the floor), revolve,
+// or centre (an older drawn part, shown round its centre)
+const drMode = () => DR.edit ? DR.edit.plane : DR.plane;
+const isRev = () => drMode() === 'revolve', isWall = () => drMode() === 'wall';
+const isPolyish = s => s && (s.k === 'poly' || s.k === 'path');
+const toS = (x, y) => [x * DR.sc + DR.ox, DR.oy - y * DR.sc];
+const toW = (sx, sy) => [(sx - DR.ox) / DR.sc, (DR.oy - sy) / DR.sc];
+function shPts(s) {
+  if (s.k === 'rect') return [[s.x, s.y], [s.x + s.w, s.y], [s.x + s.w, s.y + s.h], [s.x, s.y + s.h]];
+  if (s.k === 'circ' || s.k === 'ngon') {
+    const n = s.k === 'circ' ? 72 : s.n, out = [];
+    for (let i = 0; i < n; i++) { const a = Math.PI / 2 + i * 2 * Math.PI / n; out.push([s.cx + Math.cos(a) * s.r, s.cy + Math.sin(a) * s.r]); }
+    return out;
+  }
+  if (s.k === 'path') return bez(s.pts, s.cv, false);
+  return s.cv ? bez(s.pts, s.cv, true) : s.pts;
+}
+// an outline whose points may carry handles, as a run of points: each curved segment in 16 steps
+function bez(P, H, closed) {
+  const out = [], n = P.length, m = closed ? n : n - 1;
+  for (let i = 0; i < m; i++) {
+    const a = P[i], b = P[(i + 1) % n], ha = H && H[i], hb = H && H[(i + 1) % n];
+    out.push(a);
+    if (!ha && !hb) continue;
+    const c1 = ha ? [a[0] + ha[0], a[1] + ha[1]] : a, c2 = hb ? [b[0] - hb[0], b[1] - hb[1]] : b;
+    for (let k = 1; k < 16; k++) {
+      const t = k / 16, u = 1 - t;
+      out.push([u * u * u * a[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * b[0],
+                u * u * u * a[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * b[1]]);
+    }
+  }
+  if (!closed && n) out.push(P[n - 1]);
+  return out;
+}
+const area = a => { let t = 0; for (let i = 0, j = a.length - 1; i < a.length; j = i++) t += (a[j][0] + a[i][0]) * (a[j][1] - a[i][1]); return t / 2; };
+function inPoly(p, a) {
+  let c = false;
+  for (let i = 0, j = a.length - 1; i < a.length; j = i++)
+    if ((a[i][1] > p[1]) !== (a[j][1] > p[1]) && p[0] < (a[j][0] - a[i][0]) * (p[1] - a[i][1]) / (a[j][1] - a[i][1]) + a[i][0]) c = !c;
+  return c;
+}
+function segDist(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+  const t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0;
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+}
+// a line with corners rounded: radAt(i) is the radius on the inside of the panel at point i (0: sharp),
+// so the line itself turns at that radius plus half the thickness
+function fillet(P, closed, th, radAt) {
+  if (P.length < 3) return P;
+  const n = P.length, out = [];
+  for (let i = 0; i < n; i++) {
+    const B = P[i], A = i > 0 ? P[i - 1] : closed ? P[n - 1] : null, C = i < n - 1 ? P[i + 1] : closed ? P[0] : null, r = radAt(i);
+    if (!A || !C || !(r > 0)) { out.push(B); continue; }
+    const la = Math.hypot(B[0] - A[0], B[1] - A[1]), lc = Math.hypot(C[0] - B[0], C[1] - B[1]);
+    if (la < 1e-6 || lc < 1e-6) { out.push(B); continue; }
+    const u1 = [(B[0] - A[0]) / la, (B[1] - A[1]) / la], u2 = [(C[0] - B[0]) / lc, (C[1] - B[1]) / lc];
+    const cr = u1[0] * u2[1] - u1[1] * u2[0], a = Math.abs(Math.atan2(cr, u1[0] * u2[0] + u1[1] * u2[1]));
+    if (a < .01 || a > 3.1) { out.push(B); continue; }          // straight on, or folded back: left as it is
+    let d = (r + th / 2) * Math.tan(a / 2); d = Math.min(d, la / 2, lc / 2); const rr = d / Math.tan(a / 2), sg = Math.sign(cr);
+    const P1 = [B[0] - u1[0] * d, B[1] - u1[1] * d], cx = P1[0] - u1[1] * rr * sg, cy = P1[1] + u1[0] * rr * sg;
+    const a0 = Math.atan2(P1[1] - cy, P1[0] - cx), N = Math.max(2, Math.ceil(a / (Math.PI / 24)));
+    for (let k = 0; k <= N; k++) { const t = a0 + sg * a * k / N; out.push([cx + rr * Math.cos(t), cy + rr * Math.sin(t)]); }
+  }
+  return out;
+}
+// a shape's own thickness and corner radius, or the drawing's
+const wallTh = (sh, th) => sh.t > 0 ? sh.t : th;
+const cornerR = (sh, i, r) => { const v = sh.rad && sh.rad[i]; return v != null ? v : sh.r != null ? sh.r : r; };
+// the line a raised panel follows, with its sharp drawn points rounded (a curved point keeps its curve)
+function wallLine(sh, r, th) {
+  const closed = sh.k !== 'path', t = wallTh(sh, th);
+  if (sh.k === 'circ') return shPts(sh);
+  let P, ctl;
+  if (isPolyish(sh)) {
+    const n = sh.pts.length, H = sh.cv, m = closed ? n : n - 1; P = []; ctl = [];
+    for (let i = 0; i < m; i++) {
+      const a = sh.pts[i], b = sh.pts[(i + 1) % n], ha = H && H[i], hb = H && H[(i + 1) % n];
+      P.push(a); ctl.push(H && H[i] ? -1 : i);
+      if (!ha && !hb) continue;
+      const seg = bez([a, b], [ha || null, hb || null], false); for (let k = 1; k < seg.length - 1; k++) { P.push(seg[k]); ctl.push(-1); }
+    }
+    if (!closed && n) { P.push(sh.pts[n - 1]); ctl.push(H && H[n - 1] ? -1 : n - 1); }
+  } else { P = shPts(sh); ctl = P.map((q, i) => i); }
+  return fillet(P, closed, t, j => ctl[j] >= 0 ? cornerR(sh, ctl[j], r) : 0);
+}
+function ribbon(P, th, closed) {
+  const a = [];
+  P.forEach(q => { const l = a[a.length - 1]; if (!l || Math.hypot(q[0] - l[0], q[1] - l[1]) > 1e-6) a.push(q); });
+  if (closed && a.length > 2 && Math.hypot(a[0][0] - a[a.length - 1][0], a[0][1] - a[a.length - 1][1]) < 1e-6) a.pop();
+  const n = a.length; if (n < 2) return [];
+  const h = th / 2, L = [], R = [];
+  const nrm = (p, q) => { const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; };
+  for (let i = 0; i < n; i++) {
+    const pv = i > 0 ? a[i - 1] : closed ? a[n - 1] : null, nx = i < n - 1 ? a[i + 1] : closed ? a[0] : null;
+    const n1 = pv && nrm(pv, a[i]), n2 = nx && nrm(a[i], nx);
+    let m = n1 && n2 ? [n1[0] + n2[0], n1[1] + n2[1]] : (n1 || n2); const ml = Math.hypot(m[0], m[1]);
+    m = ml < 1e-6 ? n1 : [m[0] / ml, m[1] / ml];
+    const k = h / (n1 && n2 ? Math.max(.34, m[0] * n1[0] + m[1] * n1[1]) : 1);     // mitred corners, never longer than three times
+    L.push([a[i][0] + m[0] * k, a[i][1] + m[1] * k]); R.push([a[i][0] - m[0] * k, a[i][1] - m[1] * k]);
+  }
+  return closed ? [L, R] : [L.concat(R.reverse())];
+}
+// the outlines a drawing makes: closed shapes as they are, or (wall) every shape given the wall's thickness
+function drawLoops(th) {
+  if (isWall()) { const r = Math.max(0, +$('dRad').value || 0); return DR.shapes.flatMap(s => ribbon(wallLine(s, r, th), wallTh(s, th), s.k !== 'path')); }
+  return DR.shapes.filter(s => s.k !== 'path').map(shPts);
+}
+function profBox(P) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  P.forEach(g => g.o.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }));
+  return { x0, y0, x1, y1, w:x1 - x0, h:y1 - y0, cx:(x0 + x1) / 2, cy:(y0 + y1) / 2 };
+}
+function profClean(P) {
+  if (!Array.isArray(P)) return null;
+  const loop = a => Array.isArray(a) && a.length >= 3 && a.length <= 4000 && a.every(q => Array.isArray(q) && q.length === 2 && q.every(v => isFinite(+v) && Math.abs(+v) < 1e6))
+    ? a.map(q => [+q[0], +q[1]]) : null;
+  const out = [];
+  for (const g of P.slice(0, 200)) { const o = g && loop(g.o); if (!o) continue; out.push({ o, h:(Array.isArray(g.h) ? g.h : []).map(loop).filter(Boolean).slice(0, 200) }); }
+  return out.length ? out : null;
+}
+// the line a raised panel follows (its longest, if it has several), in the part's own outline frame, mm,
+// and the flat size of each face: the length of the face along the line, by the panel's height
+function wallFace(p) {
+  const S = p && p.src; if (!S || S.plane !== 'wall' || !p.prof) return null;
+  let best = null, bl = 0;
+  S.shapes.forEach(sh => { const closed = sh.k !== 'path', a = wallLine(sh, S.r || 0, S.t); let l = 0;
+    for (let i = 1; i < a.length + (closed ? 1 : 0); i++) { const q = a[i % a.length], r = a[i - 1]; l += Math.hypot(q[0] - r[0], q[1] - r[1]); }
+    if (l > bl) { bl = l; best = { a, closed, t:wallTh(sh, S.t) }; } });
+  if (!best) return null;
+  const pts = best.a.map(([x, y]) => [r1(x - S.c[0]), r1(y - S.c[1])]);
+  const [L, R] = best.closed ? ribbon(pts, best.t, true) : (() => { const o = ribbon(pts, best.t, false)[0], n = o.length / 2; return [o.slice(0, n), o.slice(n).reverse()]; })();
+  const len = (a, c) => { let l = 0; for (let i = 1; i < a.length + (c ? 1 : 0); i++) { const q = a[i % a.length], r = a[i - 1]; l += Math.hypot(q[0] - r[0], q[1] - r[1]); } return l; };
+  // the concave face is the one the line turns towards (inside, on a closed line)
+  let turn = 0; for (let i = 1; i < best.a.length - (best.closed ? 0 : 1); i++) {
+    const a = best.a[i - 1], b = best.a[i], c = best.a[(i + 1) % best.a.length];
+    let d = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]); while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; turn += d; }
+  const lL = len(L, best.closed), lR = len(R, best.closed), left = turn >= 0;
+  return { pts, closed:best.closed, t:best.t, H:p.dims.t, concave:Math.round(left ? lL : lR), convex:Math.round(left ? lR : lL), curved:Math.abs(turn) > .05 };
+}
+// a raised panel built again from the line it follows, at its own thickness; it stays where it was
+function wallRebuild(p) {
+  const S = p.src, P0 = toProf(S.shapes.flatMap(sh => ribbon(wallLine(sh, S.r || 0, S.t), wallTh(sh, S.t), sh.k !== 'path')));
+  if (!P0.length) return false;
+  const b = profBox(P0), g = a => a.map(([x, y]) => [r1(x - b.cx), r1(y - b.cy)]);
+  const dc = new THREE.Vector3(b.cx - S.c[0], b.cy - S.c[1], 0).applyEuler(new THREE.Euler(p.rot[0] * RAD, p.rot[1] * RAD, p.rot[2] * RAD));
+  p.prof = P0.map(q => ({ o:g(q.o), h:q.h.map(g) })); p.dims.w = r1(b.w); p.dims.h = r1(b.h);
+  p.pos = [r1(p.pos[0] + dc.x), r1(p.pos[1] + dc.y), r1(p.pos[2] + dc.z)]; S.c = [r1(b.cx), r1(b.cy)];
+  return true;
+}
+function srcClean(S) {
+  if (!S || typeof S !== 'object' || !['front', 'floor', 'wall', 'revolve'].includes(S.plane) || !Array.isArray(S.shapes)) return null;
+  const n = v => isFinite(+v) && Math.abs(+v) < 1e6, pt = q => Array.isArray(q) && q.length === 2 && n(q[0]) && n(q[1]);
+  const shapes = [];
+  for (const sh of S.shapes.slice(0, 300)) {
+    if (!sh) continue;
+    if ((sh.k === 'poly' || sh.k === 'path') && Array.isArray(sh.pts) && sh.pts.length >= 2 && sh.pts.length <= 2000 && sh.pts.every(pt)) {
+      const o = { k:sh.k, pts:sh.pts.map(q => [+q[0], +q[1]]) };
+      if (Array.isArray(sh.cv) && sh.cv.length === sh.pts.length) o.cv = sh.cv.map(h => pt(h) ? [+h[0], +h[1]] : null);
+      shapes.push(o);
+    } else if (sh.k === 'rect' && ['x', 'y', 'w', 'h'].every(k => n(sh[k]))) shapes.push({ k:'rect', x:+sh.x, y:+sh.y, w:+sh.w, h:+sh.h });
+    else if ((sh.k === 'circ' || sh.k === 'ngon') && ['cx', 'cy', 'r'].every(k => n(sh[k]))) {
+      const o = { k:sh.k, cx:+sh.cx, cy:+sh.cy, r:+sh.r }; if (sh.k === 'ngon') o.n = Math.max(3, Math.min(24, Math.round(+sh.n) || 6)); shapes.push(o);
+    }
+  }
+  S.shapes.slice(0, 300).filter(Boolean).forEach((sh, i) => { const o = shapes[i]; if (!o || o.k !== sh.k) return;
+    if (n(sh.t) && +sh.t > 0) o.t = +sh.t; if (n(sh.r) && +sh.r >= 0) o.r = +sh.r;
+    if (Array.isArray(sh.rad) && sh.rad.length <= 2000) o.rad = sh.rad.map(v => v == null || !n(v) ? null : Math.max(0, +v)); });
+  if (!shapes.length || !pt(S.c)) return null;
+  return { plane:S.plane, shapes, c:[+S.c[0], +S.c[1]], t:n(S.t) ? +S.t : 0, H:n(S.H) ? +S.H : 0, r:n(S.r) ? Math.max(0, +S.r) : 0 };
+}
+function profScale(p, kx, ky) {
+  if (!p.prof || (kx === 1 && ky === 1)) return;
+  const f = a => a.map(([x, y]) => [r1(x * kx), r1(y * ky)]);
+  p.prof = p.prof.map(g => ({ o:f(g.o), h:g.h.map(f) }));
+  if (p.src) {     // the drawing too, round the same centre; a raised panel keeps its thickness only roughly, so it is redrawn from it
+    const [cx, cy] = p.src.c, F = q => [r1(cx + (q[0] - cx) * kx), r1(cy + (q[1] - cy) * ky)];
+    p.src.shapes.forEach(sh => {
+      if (sh.pts) { sh.pts = sh.pts.map(F); if (sh.cv) sh.cv = sh.cv.map(h => h && [h[0] * kx, h[1] * ky]); }
+      if (sh.k === 'rect') { const a = F([sh.x, sh.y]); sh.x = a[0]; sh.y = a[1]; sh.w *= kx; sh.h *= ky; }
+      if (sh.k === 'circ' || sh.k === 'ngon') {   // a circle stays round: it becomes an outline if stretched
+        if (Math.abs(kx - ky) < 1e-6) { const a = F([sh.cx, sh.cy]); sh.cx = a[0]; sh.cy = a[1]; sh.r *= kx; }
+        else { const pts = shPts(sh).map(F); Object.keys(sh).forEach(k => delete sh[k]); sh.k = 'poly'; sh.pts = pts; }
+      }
+    });
+    if (p.src.plane === 'wall') {   // rebuild the panel from its line, so its thickness stays true
+      wallRebuild(p);
+    }
+  }
+}
+// closed outlines, each sorted into an outer edge or a hole by how many others hold it
+function toProf(loops) {
+  const L = loops.map(a => ({ a, ar:Math.abs(area(a)) })).filter(q => q.ar > 1);
+  L.forEach(q => { q.in = L.filter(o => o !== q && o.ar > q.ar && q.a.every(pt => inPoly(pt, o.a))); q.depth = q.in.length; });
+  const groups = [];
+  L.filter(q => q.depth % 2 === 0).forEach(q => { q.g = { o:q.a, h:[] }; groups.push(q.g); });
+  L.filter(q => q.depth % 2 === 1).forEach(q => { const par = q.in.reduce((m, o) => (!m || o.ar < m.ar) ? o : m, null); if (par && par.g) par.g.h.push(q.a); });
+  return groups;
+}
+
+function drawSize() {
+  const r = dcv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if (!r.width) return;
+  const cx = DR.w ? (DR.w / 2 - DR.ox) / DR.sc : null, cy = DR.h ? (DR.oy - DR.h / 2) / DR.sc : null;
+  DR.w = r.width; DR.h = r.height; dcv.width = Math.round(r.width * dpr); dcv.height = Math.round(r.height * dpr);
+  if (cx !== null) { DR.ox = DR.w / 2 - cx * DR.sc; DR.oy = DR.h / 2 + cy * DR.sc; }
+  drawRender();
+}
+function drawFit(x0, y0, x1, y1) {
+  const r = dcv.getBoundingClientRect(); DR.w = r.width; DR.h = r.height;
+  const pad = 70, sc = Math.min((DR.w - pad * 2 - 250) / Math.max(1, x1 - x0), (DR.h - pad * 2) / Math.max(1, y1 - y0));
+  DR.sc = Math.max(.005, Math.min(20, sc));
+  DR.ox = (DR.w - 250) / 2 - (x0 + x1) / 2 * DR.sc; DR.oy = DR.h / 2 + (y0 + y1) / 2 * DR.sc;
+}
+function drawSnap(sx, sy, free) {
+  let w = toW(sx, sy); DR.hitPt = null;
+  if (free) return w;
+  let best = 9;
+  const tryPt = q => { const [qx, qy] = toS(q[0], q[1]), d = Math.hypot(qx - sx, qy - sy); if (d < best) { best = d; DR.hitPt = q; } };
+  DR.shapes.forEach((s, i) => {
+    if (DR.drag && DR.drag.i === i) return;
+    (isPolyish(s) ? s.pts : shPts(s)).forEach((q, j) => { if (s.k !== 'circ' || j % 18 === 0) tryPt(q); });
+    if (s.k === 'circ' || s.k === 'ngon') tryPt([s.cx, s.cy]);
+  });
+  if (DR.line) DR.line.forEach(tryPt);
+  if (DR.hitPt) return DR.hitPt.slice();
+  if (DR.snap) { const g = DR.grid; w = [Math.round(w[0] / g) * g, Math.round(w[1] / g) * g]; }
+  return w;
+}
+const fmt = v => Math.round(v).toLocaleString('en-GB');
+// the floor seen from the front: a hatched band under a strong line, as on a section drawing
+function floorBand(c, ay, W, H) {
+  const y = Math.round(ay);
+  if (y < H) {
+    c.save(); c.fillStyle = '#2a0a24'; c.fillRect(0, y, W, H - y);
+    c.beginPath(); c.rect(0, y, W, H - y); c.clip();
+    c.strokeStyle = 'rgba(255,44,212,.22)'; c.lineWidth = 1; c.beginPath();
+    for (let x = -(H - y); x < W; x += 14) { c.moveTo(x, H); c.lineTo(x + (H - y), y); }
+    c.stroke(); c.restore();
+  }
+  c.save(); c.strokeStyle = '#ff2cd4'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
+  c.fillStyle = '#ff8ae6'; c.font = '700 12px Roboto, system-ui, sans-serif'; c.fillText('FLOOR', 12, y + 20); c.restore();
+}
+function drawRender() {
+  drawHistUi();
+  const c = dctx, dpr = devicePixelRatio || 1, W = DR.w, H = DR.h;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  c.fillStyle = '#1c1e22'; c.fillRect(0, 0, W, H);
+  // grid: the finest that stays at least 9 px apart, with a stronger line every tenth
+  const steps = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
+  const g = steps.find(v => v * DR.sc >= 9) || 10000, G = steps.find(v => v >= g * 10 && v * DR.sc >= 60) || g * 10;
+  const [wx0, wy1] = toW(0, 0), [wx1, wy0] = toW(W, H);
+  const lines = (step, col) => {
+    c.strokeStyle = col; c.lineWidth = 1; c.beginPath();
+    for (let x = Math.ceil(wx0 / step) * step; x <= wx1; x += step) { const sx = Math.round(toS(x, 0)[0]) + .5; c.moveTo(sx, 0); c.lineTo(sx, H); }
+    for (let y = Math.ceil(wy0 / step) * step; y <= wy1; y += step) { const sy = Math.round(toS(0, y)[1]) + .5; c.moveTo(0, sy); c.lineTo(W, sy); }
+    c.stroke();
+  };
+  lines(g, '#25282e'); lines(G, '#323741');
+  // axes: the floor line (standing) or the base point (lying flat)
+  const [ax, ay] = toS(0, 0);
+  c.save(); c.strokeStyle = 'rgba(255,44,212,.55)'; c.lineWidth = 1;
+  const md = drMode(), framed = !DR.edit || DR.edit.abs;
+  if (md === 'revolve') {
+    c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(0, 0, ax, H);
+    if (framed) floorBand(c, ay, W, H);
+    c.lineWidth = 2; c.beginPath(); c.moveTo(Math.round(ax) + .5, 0); c.lineTo(Math.round(ax) + .5, H); c.stroke();
+    c.fillStyle = '#ff8ae6'; c.font = '600 10.5px Roboto, system-ui, sans-serif'; c.fillText('AXIS', ax + 8, 16);
+    // the other half, mirrored, to show the whole shape
+    c.strokeStyle = 'rgba(232,233,236,.28)'; c.lineWidth = 1; c.setLineDash([4, 4]);
+    DR.shapes.forEach(sh => { c.beginPath(); shPts(sh).forEach(([x, y], i) => { const [sx, sy] = toS(-x, y); i ? c.lineTo(sx, sy) : c.moveTo(sx, sy); }); c.closePath(); c.stroke(); });
+    c.setLineDash([]);
+  } else if (md === 'front' && framed) {
+    floorBand(c, ay, W, H);
+    c.setLineDash([5, 5]); c.lineWidth = 1; c.beginPath(); c.moveTo(Math.round(ax) + .5, 0); c.lineTo(Math.round(ax) + .5, ay); c.stroke();
+    c.setLineDash([]);
+  } else {
+    c.setLineDash([5, 5]);
+    c.beginPath(); c.moveTo(0, Math.round(ay) + .5); c.lineTo(W, Math.round(ay) + .5); c.moveTo(Math.round(ax) + .5, 0); c.lineTo(Math.round(ax) + .5, H); c.stroke();
+    c.setLineDash([]); c.lineWidth = 2; c.beginPath(); c.moveTo(ax - 9, ay); c.lineTo(ax + 9, ay); c.moveTo(ax, ay - 9); c.lineTo(ax, ay + 9); c.stroke();
+    c.fillStyle = '#ff8ae6'; c.font = '600 10.5px Roboto, system-ui, sans-serif';
+    c.fillText(md === 'centre' ? 'CENTRE' : 'BASE POINT · FRONT ↓', ax + 8, ay + 16);
+  }
+  c.restore();
+  // shapes: filled together, so a shape inside another shows as a hole
+  const path = (pts, open) => { pts.forEach(([x, y], i) => { const [sx, sy] = toS(x, y); i ? c.lineTo(sx, sy) : c.moveTo(sx, sy); }); if (!open) c.closePath(); };
+  c.beginPath(); drawLoops(Math.max(1, +$('dThick').value || 18)).forEach(a => path(a));
+  c.fillStyle = isWall() ? 'rgba(57,255,20,.32)' : 'rgba(57,255,20,.13)'; c.fill('evenodd');
+  DR.shapes.forEach((s, i) => {
+    c.beginPath(); path(shPts(s), s.k === 'path'); const on = i === DR.sel || DR.multi.includes(i); c.lineWidth = on ? 2 : 1.5; c.strokeStyle = on ? '#39ff14' : '#e8e9ec';
+    if (isWall()) c.setLineDash([6, 4]); c.stroke(); c.setLineDash([]);
+  });
+  // the selected outline's points (an outline drawn with lines) or its centre
+  if (DR.sel >= 0 && DR.shapes[DR.sel] && !DR.multi.length) {
+    const s = DR.shapes[DR.sel];
+    const dot = (x, y) => { const [sx, sy] = toS(x, y); c.fillStyle = '#1c1e22'; c.strokeStyle = '#39ff14'; c.lineWidth = 1.5; c.beginPath(); c.rect(sx - 4, sy - 4, 8, 8); c.fill(); c.stroke(); };
+    if (isPolyish(s)) {
+      (s.cv || []).forEach((h, i) => { if (!h) return; const p = s.pts[i], [ax2, ay2] = toS(p[0] - h[0], p[1] - h[1]), [bx2, by2] = toS(p[0] + h[0], p[1] + h[1]);
+        c.strokeStyle = 'rgba(57,255,20,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(ax2, ay2); c.lineTo(bx2, by2); c.stroke();
+        [[ax2, ay2], [bx2, by2]].forEach(([hx, hy]) => { c.fillStyle = '#39ff14'; c.beginPath(); c.arc(hx, hy, 3.5, 0, Math.PI * 2); c.fill(); }); });
+      const P = s.pts, n = P.length, many = n > 40;   // an outline from Pathfinder: many points along its curves, only its corners shown
+      const corner = j => { if (s.k === 'path' && (j === 0 || j === n - 1)) return true; const p = P[(j - 1 + n) % n], q = P[j], r = P[(j + 1) % n];
+        const a1 = Math.atan2(q[1] - p[1], q[0] - p[0]), a2 = Math.atan2(r[1] - q[1], r[0] - q[0]); let d = Math.abs(a2 - a1); if (d > Math.PI) d = 2 * Math.PI - d; return d > .35; };
+      s.pts.forEach(([x, y], j) => { if (!many || j === DR.pt || corner(j)) dot(x, y); if (j === DR.pt) { const [sx, sy] = toS(x, y); c.fillStyle = '#39ff14'; c.fillRect(sx - 3, sy - 3, 6, 6); } });
+    }
+    else if (s.k === 'circ' || s.k === 'ngon') dot(s.cx, s.cy);
+    label(s);
+  }
+  // what is being drawn
+  const pink = '#ff2cd4';
+  if (DR.drag && DR.drag.tmp) {
+    const s = DR.drag.tmp; c.beginPath(); path(shPts(s)); c.strokeStyle = pink; c.lineWidth = 1.5; c.setLineDash([6, 4]); c.stroke(); c.setLineDash([]);
+    label(s, true);
+  }
+  if (DR.line) {
+    c.beginPath(); bez(DR.line, DR.lineCv, false).forEach(([x, y], i) => { const [sx, sy] = toS(x, y); i ? c.lineTo(sx, sy) : c.moveTo(sx, sy); });
+    const lp = DR.line[DR.line.length - 1], lh = DR.lineCv[DR.line.length - 1];
+    if (DR.cur && !DR.pen) { const [sx, sy] = toS(...DR.cur); if (lh) { const [c1x, c1y] = toS(lp[0] + lh[0], lp[1] + lh[1]); c.bezierCurveTo(c1x, c1y, sx, sy, sx, sy); } else c.lineTo(sx, sy); }
+    c.strokeStyle = pink; c.lineWidth = 1.5; c.stroke();
+    if (lh) { const [ax2, ay2] = toS(lp[0] - lh[0], lp[1] - lh[1]), [bx2, by2] = toS(lp[0] + lh[0], lp[1] + lh[1]);
+      c.strokeStyle = 'rgba(255,44,212,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(ax2, ay2); c.lineTo(bx2, by2); c.stroke();
+      [[ax2, ay2], [bx2, by2]].forEach(([hx, hy]) => { c.fillStyle = pink; c.beginPath(); c.arc(hx, hy, 3, 0, Math.PI * 2); c.fill(); }); }
+    DR.line.forEach(([x, y], i) => { const [sx, sy] = toS(x, y); c.fillStyle = i ? pink : '#fff'; c.beginPath(); c.arc(sx, sy, i ? 3 : 4.5, 0, Math.PI * 2); c.fill(); });
+    if (DR.cur && !DR.pen) {
+      const a = DR.line[DR.line.length - 1], len = Math.hypot(DR.cur[0] - a[0], DR.cur[1] - a[1]);
+      if (len > 0) { const [sx, sy] = toS((a[0] + DR.cur[0]) / 2, (a[1] + DR.cur[1]) / 2); tag(sx, sy - 14, fmt(len) + ' mm'); }
+      if (DR.line.length >= 3 && DR.hitPt === DR.line[0]) { const [sx, sy] = toS(...DR.line[0]); c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(sx, sy, 9, 0, Math.PI * 2); c.stroke(); }
+    }
+  }
+  // the pointer, with a ring when it holds onto a point
+  if (DR.cur && !DR.pan) {
+    const [sx, sy] = toS(...DR.cur);
+    c.strokeStyle = DR.hitPt ? '#fff' : 'rgba(255,255,255,.6)'; c.lineWidth = 1;
+    if (DR.hitPt) { c.beginPath(); c.arc(sx, sy, 6, 0, Math.PI * 2); c.stroke(); }
+    if (DR.tool !== 'select') { c.beginPath(); c.moveTo(sx - 5, sy); c.lineTo(sx + 5, sy); c.moveTo(sx, sy - 5); c.lineTo(sx, sy + 5); c.stroke(); }
+  }
+  function tag(x, y, t) {
+    c.font = '600 11.5px Roboto, system-ui, sans-serif'; const w = c.measureText(t).width + 14;
+    c.fillStyle = 'rgba(13,18,23,.9)'; c.strokeStyle = '#474a52'; c.lineWidth = 1;
+    c.beginPath(); c.roundRect ? c.roundRect(x - w / 2, y - 10, w, 20, 5) : c.rect(x - w / 2, y - 10, w, 20); c.fill(); c.stroke();
+    c.fillStyle = '#e8e9ec'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y + .5); c.textAlign = 'start'; c.textBaseline = 'alphabetic';
+  }
+  function label(s, live) {
+    let t = '', x, y;
+    if (s.k === 'rect') { t = `${fmt(Math.abs(s.w))} × ${fmt(Math.abs(s.h))} mm`; [x, y] = toS(s.x + s.w / 2, Math.max(s.y, s.y + s.h)); y -= 16; }
+    else if (s.k === 'circ' || s.k === 'ngon') { t = `⌀ ${fmt(s.r * 2)} mm`; [x, y] = toS(s.cx, s.cy + s.r); y -= 16; }
+    else if (!live) { const b = profBox([{ o:shPts(s) }]); t = `${fmt(b.w)} × ${fmt(b.h)} mm`; [x, y] = toS(b.cx, b.y1); y -= 16; }
+    if (t) tag(x, y, t);
+  }
+}
+
+// ---- Pathfinder: several shapes selected become one outline (unite), the back one less the others (minus front),
+// what they share (intersect) or all but what they share (exclude). Curves come out as many short lines.
+let PC = null;
+const pcLoad = () => PC || (PC = new Promise((ok, no) => {   // a small library, loaded the first time it is needed
+  if (window.polygonClipping) return ok(window.polygonClipping);
+  const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js';
+  sc.onload = () => window.polygonClipping ? ok(window.polygonClipping) : no(); sc.onerror = no; document.head.appendChild(sc); }));
+const PF = [
+  ['union', 'Unite', 'One outline round all of them', '<path d="M3 3h12v6h6v12H9v-6H3z" class="f"/>'],
+  ['minus', 'Minus front', 'The shape at the back, less the ones in front of it', '<path d="M3 3h12v6H9v6H3z" class="f"/><path d="M9 9h12v12H9z" class="o"/>'],
+  ['intersection', 'Intersect', 'Only where they overlap', '<path d="M3 3h12v12H3zM9 9h12v12H9z" class="o"/><path d="M9 9h6v6H9z" class="f"/>'],
+  ['xor', 'Exclude', 'All of them except where they overlap', '<path d="M3 3h12v12H3zM9 9h12v12H9z" class="f" fill-rule="evenodd"/>'],
+];
+function pathfinderPanel(box) {
+  const S = selAll(), closed = S.filter(i => DR.shapes[i].k !== 'path');
+  box.innerHTML = `<h4>${S.length} shapes</h4><p>Shift-click a shape to add it or take it out. Drag one to move them all.</p>
+    <h4 style="margin:12px 0 6px">Pathfinder</h4><div class="pf">${PF.map(([k, n, t, d]) => `<button type="button" data-pf="${k}" title="${n}: ${t}" aria-label="${n}"${closed.length < 2 ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></button>`).join('')}</div>
+    <p style="margin-top:6px">${closed.length < 2 ? 'Select two or more closed shapes.' : closed.length < S.length ? 'Open lines are left as they are.' : 'Unite, Minus front, Intersect, Exclude.'}</p>
+    <button type="button" class="del">Delete shapes</button>`;
+  box.querySelectorAll('[data-pf]').forEach(b => b.addEventListener('click', () => pathfinder(b.dataset.pf)));
+  box.querySelector('.del').addEventListener('click', selDelete);
+}
+async function pathfinder(op) {
+  const idx = selAll().filter(i => DR.shapes[i].k !== 'path').sort((a, b) => a - b);
+  if (idx.length < 2) return;
+  let pc; try { pc = await pcLoad(); } catch (e) { PC = null; toast('Pathfinder needs the internet the first time it is used.'); return; }
+  const ring = sh => { const a = shPts(sh).map(([x, y]) => [x, y]); if (area(a) < 0) a.reverse(); a.push(a[0].slice()); return [a]; };
+  const P = idx.map(i => ring(DR.shapes[i]));
+  let res;
+  try { res = op === 'minus' ? pc.difference(P[0], ...P.slice(1)) : pc[op](P[0], ...P.slice(1)); } catch (e) { console.warn(e); toast('These shapes could not be combined.'); return; }
+  // each ring becomes an outline: a ring inside another is a hole in it, as when drawn by hand
+  const tidy = r => { let a = r.slice(0, -1).map(([x, y]) => [r1(x), r1(y)]);
+    a = a.filter((q, i) => { const p = a[(i - 1 + a.length) % a.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]) > .05; });
+    return a.filter((q, i) => { const p = a[(i - 1 + a.length) % a.length], n = a[(i + 1) % a.length];
+      return Math.abs((q[0] - p[0]) * (n[1] - q[1]) - (q[1] - p[1]) * (n[0] - q[0])) > 1e-6 * Math.hypot(q[0] - p[0], q[1] - p[1]) * Math.hypot(n[0] - q[0], n[1] - q[1]) + 1e-9; }); };
+  const base = DR.shapes[idx[0]], out = [];
+  res.forEach(poly => poly.forEach(r => { const pts = tidy(r); if (pts.length >= 3 && Math.abs(area(pts)) > 1) {
+    const sh = { k:'poly', pts }; if (base.t > 0) sh.t = base.t; if (base.r != null) sh.r = base.r; out.push(sh); } }));
+  drawHist();
+  const keep = DR.shapes.filter((x, i) => !idx.includes(i)), at = idx[0] - idx.filter(i => i < idx[0]).length;
+  DR.shapes = keep.slice(0, at).concat(out, keep.slice(at));
+  DR.sel = out.length ? at + out.length - 1 : -1; DR.multi = out.map((x, k) => at + k).slice(0, -1); DR.pt = -1;
+  if (!out.length) toast('Nothing is left: the shapes do not overlap that way.');
+  drawProps(); drawRender();
+}
+
+// ---- the panel for the selected shape ----
+function drawProps() {
+  if (!DR.shapes[DR.sel]) DR.sel = -1;
+  DR.multi = DR.sel < 0 ? [] : DR.multi.filter((i, k, a) => i !== DR.sel && DR.shapes[i] && a.indexOf(i) === k);
+  const box = $('dProps'), s = DR.shapes[DR.sel];
+  if (!s || !isPolyish(s) || !(DR.pt < s.pts.length) || DR.multi.length) DR.pt = -1;
+  if (s && DR.multi.length) { pathfinderPanel(box); return; }
+  if (!s) {
+    const n = DR.shapes.length;
+    box.innerHTML = `<h4>Draw</h4><p>${n ? `${n} shape${n === 1 ? '' : 's'}. A shape drawn inside another becomes a hole in it.` : 'Draw one or more closed shapes. A shape drawn inside another becomes a hole in it.'}</p>
+      ${isWall() ? '<p style="margin-top:8px">Draw the line the panel follows on the floor: press Enter or double-click to end it there, or click its first point to close it round. Every shape becomes a panel of the height and thickness below.</p>' : ''}
+      <p style="margin-top:8px">Scroll to zoom, right-drag or Space-drag to pan.</p>`;
+    return;
+  }
+  const NAME = { poly:'Outline', path:'Path', rect:'Rectangle', circ:'Circle', ngon:'Polygon' };
+  const F = { rect:[['w', 'Width'], ['h', 'Height'], ['x', 'Left (X)'], ['y', 'Bottom (Y)']],
+    circ:[['d', 'Diameter'], ['n0', ''], ['cx', 'Centre X'], ['cy', 'Centre Y']],
+    ngon:[['d', 'Diameter'], ['n', 'Sides'], ['cx', 'Centre X'], ['cy', 'Centre Y']],
+    poly:[['bw', 'Width'], ['bh', 'Height'], ['bx', 'Left (X)'], ['by', 'Bottom (Y)']] }[s.k === 'path' ? 'poly' : s.k];
+  const get = k => { if (k === 'd') return s.r * 2; if (isPolyish(s)) { const b = profBox([{ o:shPts(s) }]); return { bw:b.w, bh:b.h, bx:b.x0, by:b.y0 }[k]; } return s[k]; };
+  box.innerHTML = `<h4>${NAME[s.k]}</h4><div class="g2"></div>${isPolyish(s) ? `<p style="margin-top:8px">With Select, drag a point or a handle to change the outline. Double-click a point to make it curved or sharp.${isWall() ? ' Click a point to round that corner on its own.' : ''}</p>` : ''}<button type="button" class="del">Delete shape</button>`;
+  const g2 = box.querySelector('.g2');
+  F.forEach(([k, lab]) => {
+    const l = document.createElement('label');
+    if (!lab) { g2.appendChild(l); return; }
+    const sp = document.createElement('span'), i = document.createElement('input'); sp.textContent = lab + (k === 'n' ? '' : ', mm');
+    i.type = 'number'; i.step = 1; i.value = r1(get(k));
+    i.addEventListener('change', () => {
+      let v = parseFloat(i.value); if (!isFinite(v)) { i.value = r1(get(k)); return; }
+      drawHist();
+      if (k === 'd') s.r = Math.max(.5, v / 2);
+      else if (k === 'n') s.n = Math.max(3, Math.min(24, Math.round(v)));
+      else if (k === 'w' || k === 'h') s[k] = Math.max(1, v);
+      else if (isPolyish(s)) {
+        const b = profBox([{ o:shPts(s) }]);
+        if (k === 'bx' || k === 'by') { const dx = k === 'bx' ? v - b.x0 : 0, dy = k === 'by' ? v - b.y0 : 0; s.pts = s.pts.map(([x, y]) => [x + dx, y + dy]); }
+        else { v = Math.max(1, v); const kx = k === 'bw' ? v / (b.w || 1) : 1, ky = k === 'bh' ? v / (b.h || 1) : 1; s.pts = s.pts.map(([x, y]) => [b.x0 + (x - b.x0) * kx, b.y0 + (y - b.y0) * ky]);
+          if (s.cv) s.cv = s.cv.map(h => h && [h[0] * kx, h[1] * ky]); }
+      } else s[k] = v;
+      drawProps(); drawRender();
+    });
+    l.append(sp, i); g2.appendChild(l);
+  });
+  box.querySelector('.del').addEventListener('click', () => { drawHist(); DR.shapes.splice(DR.sel, 1); DR.sel = -1; drawProps(); drawRender(); });
+  if (isWall()) {
+    const T0 = Math.max(1, +$('dThick').value || 18), R0 = Math.max(0, +$('dRad').value || 0);
+    const w = document.createElement('div'); w.className = 'g2'; w.style.marginTop = '10px';
+    const field = (lab, val, ph, title, set) => { const l = document.createElement('label'), sp = document.createElement('span'), i = document.createElement('input');
+      sp.textContent = lab; i.type = 'number'; i.min = 0; i.step = 1; i.value = val; i.placeholder = ph; i.title = title;
+      i.addEventListener('change', () => { const v = i.value === '' ? null : parseFloat(i.value); if (v != null && !isFinite(v)) { drawProps(); return; } drawHist(); set(v); drawProps(); drawRender(); });
+      l.append(sp, i); w.appendChild(l); return l; };
+    {   // this line's thickness: a slider, with the exact value beside it
+      const th = document.createElement('div'); th.className = 'dSlide'; th.style.gridColumn = '1 / -1';
+      th.innerHTML = '<label><span>Thickness</span><input type="number" min="1" step="1"> mm</label><input type="range" min="1" max="150" step="1">';
+      const num = th.querySelector('[type=number]'), rg = th.querySelector('[type=range]'), v0 = s.t > 0 ? s.t : T0;
+      num.value = v0; rg.max = Math.max(150, Math.ceil(v0)); rg.value = v0; th.title = 'The thickness of this line only';
+      let pushed = false;
+      rg.addEventListener('input', () => { if (!pushed) { drawHist(); pushed = true; } s.t = +rg.value; num.value = rg.value; drawRender(); });
+      rg.addEventListener('change', () => { pushed = false; drawProps(); });
+      num.addEventListener('change', () => { const v = parseFloat(num.value); if (!(v > 0)) { drawProps(); return; } drawHist(); s.t = r1(v); drawProps(); drawRender(); });
+      w.appendChild(th);
+    }
+    if (s.k !== 'circ') field('All corners, mm', s.r != null ? s.r : '', R0, 'Every sharp corner of this line. Empty: the corners in the bar below.', v => { delete s.rad; if (v != null) s.r = Math.max(0, r1(v)); else delete s.r; });
+    box.insertBefore(w, box.querySelector('.del'));
+    if (isPolyish(s) && DR.pt >= 0) {
+      const j = DR.pt, n = s.pts.length, end = s.k === 'path' && (j === 0 || j === n - 1), curved = s.cv && s.cv[j];
+      const h = document.createElement('div'); h.style.marginTop = '10px';
+      h.innerHTML = `<h4 style="margin:0 0 6px">Point ${j + 1}</h4>`;
+      if (end) h.insertAdjacentHTML('beforeend', '<p>An end of the line. With Lines & curves, click it to carry the line on, or end another line on it to join the two.</p>');
+      else if (curved) h.insertAdjacentHTML('beforeend', '<p>A curved point: double-click it to make it a corner.</p>');
+      else {
+        const g = document.createElement('div'); g.className = 'g2'; h.appendChild(g);
+        const l = document.createElement('label'), sp = document.createElement('span'), i = document.createElement('input');
+        sp.textContent = 'Corner radius, mm'; i.type = 'number'; i.min = 0; i.step = 1; i.value = cornerR(s, j, R0); i.title = 'The radius on the inside of the panel at this corner. 0 keeps it sharp.';
+        i.addEventListener('change', () => { const v = parseFloat(i.value); if (!isFinite(v)) { drawProps(); return; } drawHist();
+          if (!s.rad || s.rad.length !== n) s.rad = s.pts.map(() => null); s.rad[j] = Math.max(0, r1(v)); drawProps(); drawRender(); });
+        l.append(sp, i); g.appendChild(l);
+        if (s.rad && s.rad[j] != null) { const b = document.createElement('button'); b.type = 'button'; b.className = 'del'; b.style.marginTop = '6px'; b.textContent = 'Same as the other corners';
+          b.addEventListener('click', () => { drawHist(); s.rad[j] = null; if (!s.rad.some(v => v != null)) delete s.rad; drawProps(); drawRender(); }); h.appendChild(b); }
+      }
+      box.insertBefore(h, box.querySelector('.del'));
+    }
+  }
+}
+const HINTS = {
+  select:'Click a shape to select it, drag it to move it, drag a point to change an outline. Del deletes it.',
+  line:'Click for a sharp point, drag for a curve. Type a number for an exact length. Enter or double-click ends the line open; click its first point to close it. Click the end of a line to carry it on. Shift keeps to 45°.',
+  wall:'Click for a sharp point, drag for a curve. Enter or double-click ends the line; click its first point to close it round. Click the end of a line to carry it on, or end on one to join them.',
+  rect:'Drag from corner to corner. Type exact sizes in the panel on the right.',
+  circ:'Drag from the centre outwards.',
+  ngon:'Drag from the centre outwards. Set the sides first, or change them afterwards.',
+};
+function drawTool(t) {
+  if (DR.line && t !== 'line') drawLineDone('keep');     // a line being drawn is kept, not lost, when the tool changes
+  DR.tool = t; $('dLen').hidden = true;
+  document.querySelectorAll('[data-dt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.dt === t)));
+  dcv.classList.toggle('sel', t === 'select'); $('dHint').textContent = HINTS[t === 'line' && isWall() ? 'wall' : t]; drawRender();
+}
+function drawHist() { DR.hist.push(JSON.stringify(DR.shapes)); if (DR.hist.length > 200) DR.hist.shift(); DR.redo = []; drawHistUi(); }
+// the shapes selected: the one clicked last (DR.sel) and any added with Shift (DR.multi)
+const selAll = () => DR.sel >= 0 ? [DR.sel, ...DR.multi.filter(i => i !== DR.sel)] : [];
+function selDelete() { const S = selAll().sort((a, b) => b - a); if (!S.length) return; drawHist(); S.forEach(i => DR.shapes.splice(i, 1)); DR.sel = -1; DR.multi = []; drawProps(); drawRender(); }
+function drawHistUi() { $('dUndo').disabled = !DR.hist.length && !DR.line; $('dRedo').disabled = !(DR.redo && DR.redo.length); $('dClear').disabled = !DR.shapes.length && !DR.line; }
+function drawUndo() {
+  if (DR.line) { DR.line.pop(); DR.lineCv.length = DR.line.length; if (!DR.line.length) DR.line = null; drawRender(); return; }
+  if (!DR.hist.length) return;
+  (DR.redo = DR.redo || []).push(JSON.stringify(DR.shapes));
+  DR.shapes = JSON.parse(DR.hist.pop()); DR.sel = -1; DR.pt = -1; drawProps(); drawRender();
+}
+function drawRedo() {
+  if (DR.line || !DR.redo || !DR.redo.length) return;
+  DR.hist.push(JSON.stringify(DR.shapes));
+  DR.shapes = JSON.parse(DR.redo.pop()); DR.sel = -1; DR.pt = -1; drawProps(); drawRender();
+}
+function drawLineDone(close) {
+  const L = DR.line, H = DR.lineCv.slice(0, L ? L.length : 0), M = DR.lineMeta; DR.line = null; DR.lineCv = []; DR.lineMeta = null; DR.pen = null; $('dLen').hidden = true;
+  // a line closes only back on its first point (close === true); 'open' and 'keep' leave it open where it ends
+  const closable = L && (L.length >= 3 || (H.some(Boolean) && L.length >= 2)) &&
+    Math.abs(area(H.some(Boolean) ? bez(L, L.map((q, i) => H[i] || null), true) : L)) > 1;
+  const open = close === 'open' || close === 'keep';
+  const sh = L && { k:open ? 'path' : 'poly', pts:L }; if (sh && H.some(Boolean)) sh.cv = L.map((q, i) => H[i] || null);
+  const ok = sh && (open ? L.length >= 2 : closable);
+  if (sh && M) {            // a line carried on or joined keeps its own thickness and corners
+    if (M.t > 0) sh.t = M.t; if (M.r != null) sh.r = M.r;
+    const rad = (M.rad || []).slice(0, L.length); while (rad.length < L.length) rad.push(null); if (rad.some(v => v != null)) sh.rad = rad;
+  }
+  if (!ok && M && M.hist && L && L.length >= 2) { DR.shapes.push(Object.assign(sh, { k:'path' })); drawRender(); return; }   // never lose a line that was carried on
+  if (close && ok) { if (!(M && M.hist)) drawHist(); DR.shapes.push(sh); DR.sel = DR.shapes.length - 1; DR.multi = []; drawProps();
+    if (open && !isWall()) toast('The line stays open. To make a solid shape, end it on its first point.'); }
+  else if (close === 'keep') { /* a single point: nothing to keep */ }
+  else if (close && L) toast(open ? 'A path needs at least two points.' : 'An outline needs at least three points, or a curve.');
+  drawRender();
+}
+// an open line's points, handles and corners, turned the other way if asked (a handle then points the other way)
+function pathParts(s, flip) {
+  let pts = s.pts.slice(), cv = s.cv ? s.cv.slice() : s.pts.map(() => null), rad = s.rad && s.rad.length === s.pts.length ? s.rad.slice() : s.pts.map(() => null);
+  if (flip) { pts.reverse(); cv = cv.reverse().map(h => h && [-h[0], -h[1]]); rad.reverse(); }
+  return { pts, cv, rad };
+}
+const pathAt = q => q ? DR.shapes.findIndex(s => s.k === 'path' && (s.pts[0] === q || s.pts[s.pts.length - 1] === q)) : -1;
+function lineAdd(p) {        // returns the index of the point that a drag would curve, or -1 once the outline is closed
+  if (!DR.line) {
+    const k = pathAt(DR.hitPt);
+    if (k >= 0) {            // on an end of an open line: carry that line on from there
+      const s = DR.shapes[k], P = pathParts(s, s.pts[0] === DR.hitPt);
+      drawHist(); DR.shapes.splice(k, 1); DR.sel = -1; DR.pt = -1; drawProps();
+      DR.line = P.pts; DR.lineCv = P.cv; DR.lineMeta = { t:s.t, r:s.r, rad:P.rad, hist:true };
+      return DR.line.length - 1;
+    }
+    DR.line = [p]; DR.lineCv = []; DR.lineMeta = null; return 0;
+  }
+  const L = DR.line, last = L[L.length - 1];
+  if ((L.length >= 3 || (L.length >= 2 && DR.lineCv.some(Boolean))) && DR.hitPt === L[0]) { drawLineDone(true); return -1; }   // back on the first point: closed
+  const k = pathAt(DR.hitPt);
+  if (k >= 0) {              // on an end of another open line: the two become one
+    const s = DR.shapes[k], P = pathParts(s, s.pts[s.pts.length - 1] === DR.hitPt), n0 = L.length, M = DR.lineMeta || { rad:[] };
+    if (!M.hist) drawHist();
+    DR.shapes.splice(k, 1);
+    L.push(...P.pts); DR.lineCv.length = n0; P.cv.forEach((h, i) => { DR.lineCv[n0 + i] = h; });
+    const rad = (M.rad || []).slice(0, n0); while (rad.length < n0) rad.push(null);
+    DR.lineMeta = { t:M.t != null ? M.t : s.t, r:M.r != null ? M.r : s.r, rad:rad.concat(P.rad), hist:true };
+    drawLineDone(isWall() ? 'open' : 'keep'); return -1;
+  }
+  if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 1e-6) return L.length - 1;
+  L.push(p); return L.length - 1;
+}
+function constrain(p, e) {   // Shift: the next line keeps to 0, 45 or 90 degrees
+  if (!e.shiftKey || !DR.line) return p;
+  const a = DR.line[DR.line.length - 1], dx = p[0] - a[0], dy = p[1] - a[1], len = Math.hypot(dx, dy);
+  const ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4;
+  let q = [a[0] + Math.cos(ang) * len, a[1] + Math.sin(ang) * len];
+  if (DR.snap) q = [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10];
+  DR.hitPt = null; return q;
+}
+function pickShape(sx, sy) {
+  const w = toW(sx, sy);
+  for (let i = DR.shapes.length - 1; i >= 0; i--) if (DR.shapes[i].k !== 'path' && inPoly(w, shPts(DR.shapes[i]))) return i;
+  let best = -1, bd = 7 / DR.sc;
+  DR.shapes.forEach((s, i) => { const a = shPts(s); for (let j = 0; j < a.length - (s.k === 'path' ? 1 : 0); j++) { const d = segDist(w, a[j], a[(j + 1) % a.length]); if (d < bd) { bd = d; best = i; } } });
+  return best;
+}
+let spaceDown = false;
+dcv.addEventListener('contextmenu', e => e.preventDefault());
+dcv.addEventListener('pointerdown', e => {
+  dcv.setPointerCapture(e.pointerId);
+  const r = dcv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  if (e.button === 1 || e.button === 2 || spaceDown) { DR.pan = { x:e.clientX, y:e.clientY, ox:DR.ox, oy:DR.oy }; dcv.classList.add('pan'); return; }
+  if (e.button !== 0) return;
+  $('dLen').hidden = true;
+  let p = constrain(drawSnap(sx, sy, e.altKey), e);
+  if (DR.tool === 'select') {
+    const s = DR.multi.length ? null : DR.shapes[DR.sel];
+    if (isPolyish(s) && !e.shiftKey) {      // a handle, then a point, of the selected outline
+      const near = q => { const [qx, qy] = toS(q[0], q[1]); return Math.hypot(qx - sx, qy - sy) < 8; };
+      let hj = -1, hs = 1;
+      (s.cv || []).forEach((h, j) => { if (!h || hj >= 0) return; const q = s.pts[j];
+        if (near([q[0] + h[0], q[1] + h[1]])) { hj = j; hs = 1; } else if (near([q[0] - h[0], q[1] - h[1]])) { hj = j; hs = -1; } });
+      if (hj >= 0) { drawHist(); DR.drag = { hd:hj, hs, i:DR.sel }; return; }
+      const j = s.pts.findIndex(near);
+      if (j >= 0) { drawHist(); DR.drag = { pt:j, i:DR.sel, moved:false }; if (DR.pt !== j) { DR.pt = j; drawProps(); } drawRender(); return; }
+    }
+    const i = pickShape(sx, sy); DR.pt = -1;
+    if (e.shiftKey) {        // Shift-click: add the shape to the selection, or take it out
+      if (i >= 0) { const S = selAll();
+        if (S.includes(i)) { const rest = S.filter(k => k !== i); DR.sel = rest.length ? rest[rest.length - 1] : -1; DR.multi = rest; }
+        else { DR.multi = S; DR.sel = i; } }
+      drawProps(); drawRender(); return;
+    }
+    if (!(i >= 0 && selAll().includes(i))) { DR.sel = i; DR.multi = []; }
+    drawProps();
+    if (i >= 0) { drawHist(); DR.drag = { i, from:toW(sx, sy), orig:JSON.stringify(selAll().map(k => [k, DR.shapes[k]])), moved:false }; }
+    drawRender(); return;
+  }
+  if (DR.tool === 'line') { const j = lineAdd(p); DR.cur = p; if (j >= 0) DR.pen = { j, x:e.clientX, y:e.clientY, on:false }; drawRender(); return; }
+  DR.drag = { a:p, tool:DR.tool, tmp:null };
+});
+dcv.addEventListener('pointermove', e => {
+  const r = dcv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  if (DR.pan) { DR.ox = DR.pan.ox + e.clientX - DR.pan.x; DR.oy = DR.pan.oy + e.clientY - DR.pan.y; drawRender(); return; }
+  const p = constrain(drawSnap(sx, sy, e.altKey), e); DR.cur = p;
+  $('dXY').textContent = `X ${fmt(p[0])} · Y ${fmt(p[1])} mm`;
+  const d = DR.drag;
+  if (DR.pen && DR.line) {      // pulling a curve out of the point just placed
+    const P = DR.pen; if (!P.on && Math.hypot(e.clientX - P.x, e.clientY - P.y) > 4) P.on = true;
+    if (P.on) { const w = toW(sx, sy), q = DR.line[P.j]; DR.lineCv[P.j] = [w[0] - q[0], w[1] - q[1]]; }
+  }
+  else if (d && d.hd != null) { const s = DR.shapes[d.i], q = s.pts[d.hd], w = toW(sx, sy); s.cv[d.hd] = [(w[0] - q[0]) * d.hs, (w[1] - q[1]) * d.hs]; drawProps(); }
+  else if (d && d.pt != null) { DR.shapes[d.i].pts[d.pt] = p; d.moved = true; }
+  else if (d && d.orig) {
+    const w = toW(sx, sy); let dx = w[0] - d.from[0], dy = w[1] - d.from[1];
+    if (DR.snap && !e.altKey) { const g = DR.grid; dx = Math.round(dx / g) * g; dy = Math.round(dy / g) * g; }
+    d.moved = d.moved || dx || dy;
+    JSON.parse(d.orig).forEach(([k, o]) => { const s = DR.shapes[k];     // every selected shape moves together
+      if (s.k === 'rect') { s.x = o.x + dx; s.y = o.y + dy; }
+      else if (isPolyish(s)) s.pts = o.pts.map(([x, y]) => [x + dx, y + dy]);
+      else { s.cx = o.cx + dx; s.cy = o.cy + dy; } });
+    drawProps();
+  } else if (d && d.a) {
+    const a = d.a;
+    if (d.tool === 'rect') d.tmp = { k:'rect', x:Math.min(a[0], p[0]), y:Math.min(a[1], p[1]), w:Math.abs(p[0] - a[0]), h:Math.abs(p[1] - a[1]) };
+    else { const rr = Math.hypot(p[0] - a[0], p[1] - a[1]); d.tmp = d.tool === 'circ' ? { k:'circ', cx:a[0], cy:a[1], r:rr } : { k:'ngon', cx:a[0], cy:a[1], r:rr, n:Math.max(3, Math.min(24, +$('dSides').value || 6)) }; }
+  }
+  drawRender();
+});
+const drawUp = () => {
+  DR.pen = null;
+  if (DR.pan) { DR.pan = null; dcv.classList.remove('pan'); drawRender(); return; }
+  const d = DR.drag; DR.drag = null; if (!d) return;
+  if ((d.orig || d.pt != null) && !d.moved) DR.hist.pop();             // a click that only selected
+  if (d.tmp) {
+    const s = d.tmp, ok = s.k === 'rect' ? s.w >= 1 && s.h >= 1 : s.r >= 1;
+    if (ok) { drawHist(); DR.shapes.push(s); DR.sel = DR.shapes.length - 1; DR.multi = []; }
+  }
+  drawProps(); drawRender();
+};
+dcv.addEventListener('pointerup', drawUp); dcv.addEventListener('pointercancel', drawUp);
+dcv.addEventListener('dblclick', e => {
+  if (DR.tool === 'line' && DR.line) { drawLineDone('open'); return; }
+  // Select: double-click a point of an outline to make it curved or sharp
+  const s = DR.shapes[DR.sel]; if (DR.tool !== 'select' || !isPolyish(s)) return;
+  const r = dcv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  const j = s.pts.findIndex(q => { const [qx, qy] = toS(q[0], q[1]); return Math.hypot(qx - sx, qy - sy) < 8; }); if (j < 0) return;
+  drawHist();
+  const n = s.pts.length, open = s.k === 'path', a = open && j === 0 ? s.pts[j] : s.pts[(j - 1 + n) % n], b = open && j === n - 1 ? s.pts[j] : s.pts[(j + 1) % n];
+  if (!s.cv) s.cv = s.pts.map(() => null);
+  s.cv[j] = s.cv[j] ? null : [(b[0] - a[0]) / 5, (b[1] - a[1]) / 5];
+  if (!s.cv.some(Boolean)) delete s.cv;
+  drawProps(); drawRender();
+});
+dcv.addEventListener('pointerleave', () => { if (!DR.drag && !DR.pan) { DR.cur = null; drawRender(); } });
+dcv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = dcv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, [wx, wy] = toW(sx, sy);
+  DR.sc = Math.max(.005, Math.min(20, DR.sc * Math.exp(-e.deltaY * .0015)));
+  DR.ox = sx - wx * DR.sc; DR.oy = sy + wy * DR.sc; drawRender();
+}, { passive:false });
+// an exact length for the next line: type it while drawing
+$('dLen').addEventListener('keydown', e => {
+  e.stopPropagation();
+  if (e.key === 'Escape') { $('dLen').hidden = true; dcv.focus(); return; }
+  if (e.key !== 'Enter') return;
+  const v = parseFloat($('dLen').value); $('dLen').hidden = true;
+  if (!(v > 0) || !DR.line) return;
+  const a = DR.line[DR.line.length - 1], c = DR.cur || [a[0] + 1, a[1]];
+  let dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy); if (l < 1e-6) { dx = 1; dy = 0; l = 1; }
+  const p = [r1(a[0] + dx / l * v), r1(a[1] + dy / l * v)]; DR.line.push(p); DR.cur = p; drawRender();
+});
+addEventListener('keydown', e => {
+  if ($('drawOv').hidden) return;
+  if (e.key === ' ' && e.target.tagName !== 'INPUT') { spaceDown = true; e.preventDefault(); return; }
+  if (e.target.tagName === 'INPUT') return;
+  const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (mod && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); drawRedo(); return; }
+  if (mod && k === 'z') { e.preventDefault(); drawUndo(); return; }
+  if (mod && k === 'a') { e.preventDefault(); if (DR.line) return; const n = DR.shapes.length; DR.sel = n - 1; DR.multi = DR.shapes.map((x, i) => i).slice(0, -1); drawTool('select'); drawProps(); drawRender(); return; }
+  if (mod) return;
+  if (e.key === 'Escape') { e.preventDefault(); if (DR.tool !== 'select') drawTool('select'); else if (DR.sel >= 0) { DR.sel = -1; DR.multi = []; DR.pt = -1; drawProps(); drawRender(); } return; }   // a drawing tool: back to Select, keeping a line being drawn
+  if (e.key === 'Enter') { e.preventDefault(); if (DR.line) drawLineDone('open'); return; }
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    e.preventDefault();
+    if (DR.line) { DR.line.pop(); DR.lineCv.length = DR.line.length; if (!DR.line.length) DR.line = null; drawRender(); }
+    else if (DR.sel >= 0 && DR.pt >= 0 && !DR.multi.length && DR.shapes[DR.sel].pts.length > (DR.shapes[DR.sel].k === 'path' ? 2 : 3)) {   // the selected point only
+      const sh = DR.shapes[DR.sel]; drawHist(); [sh.pts, sh.cv, sh.rad].forEach(a => a && a.splice(DR.pt, 1)); DR.pt = -1; drawProps(); drawRender(); }
+    else if (DR.sel >= 0) selDelete();
+    return;
+  }
+  if (DR.tool === 'line' && DR.line && /^[0-9]$/.test(e.key)) {
+    e.preventDefault(); const L = $('dLen'), c = DR.cur ? toS(...DR.cur) : [DR.w / 2, DR.h / 2];
+    L.style.left = Math.min(DR.w - 120, c[0] + 14) + 'px'; L.style.top = (c[1] + 14) + 'px'; L.hidden = false; L.value = e.key; L.focus(); return;
+  }
+  const T = { v:'select', l:'line', r:'rect', c:'circ', p:'ngon' }[k]; if (T) drawTool(T);
+});
+addEventListener('keyup', e => { if (e.key === ' ') spaceDown = false; });
+
+// ---- open and finish ----
+function drawFitMode() {
+  const m = drMode();
+  if (m === 'front') drawFit(-1000, -150, 1000, 2100);
+  else if (m === 'revolve') drawFit(-600, -150, 600, 1500);
+  else drawFit(-1500, -1500, 1500, 1500);
+}
+function drawBarSync() {
+  $('dPlaneBox').style.display = DR.edit ? 'none' : 'flex';
+  $('dThickBox').style.display = isRev() ? 'none' : '';
+  $('dHeightBox').style.display = $('dRadBox').style.display = isWall() ? '' : 'none';
+  document.querySelectorAll('[data-pl]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl === DR.plane)));
+}
+function openDraw(part) {
+  DR.shapes = []; DR.hist = []; DR.redo = []; DR.sel = -1; DR.line = null; DR.lineCv = []; DR.drag = null; DR.edit = null;
+  if (part && part.src) {          // the drawing as it was made, with its curves
+    const S = part.src;
+    DR.edit = { id:part.id, plane:S.plane, abs:true, c:S.c, H:S.H };
+    DR.shapes = JSON.parse(JSON.stringify(S.shapes));
+    // sizes typed in the part panel since win over the drawing's own
+    if (S.plane === 'wall') { $('dHeight').value = part.dims.t; DR.edit.H = part.dims.t; if (S.t) $('dThick').value = S.t; $('dRad').value = S.r || 0; }
+    else if (part.dims.t) $('dThick').value = part.dims.t;
+  } else if (part && part.prof) {  // an older drawn part: its outline round its centre
+    const h0 = part.dims.h;
+    DR.edit = { id:part.id, h0, plane:part.shape === 'revolve' ? 'revolve' : 'centre' };
+    part.prof.forEach(g => [g.o, ...g.h].forEach(a => DR.shapes.push({ k:'poly', pts:a.map(([x, y]) => [x, y + h0 / 2]) })));
+    if (part.dims.t) $('dThick').value = part.dims.t;
+  }
+  $('dOk').textContent = DR.edit ? 'Update part' : 'Create part';
+  drawBarSync();
+  $('drawOv').hidden = false; document.body.classList.add('drawing');
+  if (DR.edit && DR.shapes.length) {
+    const b = profBox([{ o:DR.shapes.flatMap(shPts) }]), m = Math.max(200, Math.max(b.w, b.h) * .15);
+    isRev() ? drawFit(-b.x1 - m, Math.min(0, b.y0) - m, b.x1 + m, b.y1 + m) : drawFit(b.x0 - m, b.y0 - m, b.x1 + m, b.y1 + m);
+  } else drawFitMode();
+  drawSize(); drawTool(DR.edit ? 'select' : 'line'); drawProps(); dcv.focus();
+}
+function closeDraw() { $('drawOv').hidden = true; document.body.classList.remove('drawing'); DR.line = null; spaceDown = false; $('dLen').hidden = true; wake(); }
+function finishDraw() {
+  if (DR.line) drawLineDone('open');
+  const md = drMode(), rev = md === 'revolve', wall = md === 'wall';
+  const t = Math.max(1, r1(+$('dThick').value || 18)), Hw = Math.max(1, r1(+$('dHeight').value || 2000));
+  const prof0 = toProf(drawLoops(t));
+  if (!prof0.length) { toast(wall ? 'Draw the line the panel follows first.' : DR.shapes.length ? 'Close the shape first: an open line only makes a raised panel.' : 'Draw a closed shape first.'); return; }
+  if (rev && !prof0.some(g => g.o.some(([x]) => x > 1))) { toast('Draw the profile to the right of the axis.'); return; }
+  const b = profBox(prof0);
+  if (rev) b.cx = 0;
+  const f = a => a.map(([x, y]) => [rev ? r1(Math.max(0, x)) : r1(x - b.cx), r1(y - b.cy)]);
+  const prof = prof0.map(g => ({ o:f(g.o), h:g.h.map(f) }));
+  const dims = rev ? { d:r1(Math.max(1, b.x1) * 2), h:r1(b.h) } : { w:r1(b.w), h:r1(b.h), t:wall ? Hw : t };
+  const src = md === 'centre' ? null : { plane:md, shapes:JSON.parse(JSON.stringify(DR.shapes)), c:[r1(b.cx), r1(b.cy)], t:rev ? 0 : t, H:wall ? Hw : 0, r:wall ? Math.max(0, r1(+$('dRad').value || 0)) : 0 };
+  let p;
+  if (DR.edit && (p = partOf(DR.edit.id))) {
+    // the part stays where it was: only a change of the drawing's centre (or a raised panel's height) moves it, in its own frame
+    const E = DR.edit, d0 = E.abs ? [b.cx - E.c[0], b.cy - E.c[1]] : [b.cx, b.cy - E.h0 / 2];
+    const dz = wall && E.H ? (Hw - E.H) / 2 : 0;
+    const dc = new THREE.Vector3(d0[0], d0[1], dz).applyEuler(new THREE.Euler(p.rot[0] * RAD, p.rot[1] * RAD, p.rot[2] * RAD));
+    p.prof = prof; p.dims = dims; p.pos = [r1(p.pos[0] + dc.x), r1(p.pos[1] + dc.y), r1(p.pos[2] + dc.z)];
+    if (src) p.src = src;
+    rebuild(p);
+  } else {
+    const fin = 'white', flat = md === 'floor' || wall;
+    p = { id:uid(), name:uniqueName(rev ? 'Turned shape' : wall ? 'Raised panel' : 'Drawn shape'), shape:rev ? 'revolve' : 'extrude', dims, prof, src, fin, color:FIN[fin].color,
+      pos:flat ? [r1(b.cx), r1(dims.t / 2), r1(-b.cy)] : [rev ? 0 : r1(b.cx), r1(Math.max(b.cy, b.h / 2)), 0],
+      rot:flat ? [-90, 0, 0] : [0, 0, 0] };
+    doc.parts.push(p); rebuild(p);
+  }
+  closeDraw(); refreshBox(); setSel([p.id]); commit();
+  if (!DR.edit && doc.parts.length === 1) { frameView(new THREE.Vector3(...VIEWS.overview)); setView('overview'); }
+}
+document.querySelectorAll('[data-dt]').forEach(b => b.addEventListener('click', () => drawTool(b.dataset.dt)));
+document.querySelectorAll('#dGrid [data-g]').forEach(b => b.addEventListener('click', () => {
+  DR.grid = +b.dataset.g; document.querySelectorAll('#dGrid [data-g]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+document.querySelectorAll('[data-pl]').forEach(b => b.addEventListener('click', () => {
+  if (DR.plane === b.dataset.pl) return;
+  DR.plane = b.dataset.pl; document.querySelectorAll('[data-pl]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  if (!DR.shapes.length) drawFitMode();
+  drawBarSync(); drawTool(DR.tool); drawProps();
+}));
+$('dThick').addEventListener('input', () => drawRender());
+$('dRad').addEventListener('input', () => drawRender());
+$('dSnap').addEventListener('click', () => { DR.snap = !DR.snap; $('dSnap').setAttribute('aria-pressed', String(DR.snap)); });
+$('dSides').addEventListener('change', () => { $('dSides').value = Math.max(3, Math.min(24, Math.round(+$('dSides').value) || 6)); });
+$('dUndo').addEventListener('click', drawUndo);
+$('dRedo').addEventListener('click', drawRedo);
+$('dClear').addEventListener('click', () => { if (!DR.shapes.length && !DR.line) return; drawHist(); DR.shapes = []; DR.line = null; DR.sel = -1; drawProps(); drawRender(); });
+$('dCancel').addEventListener('click', () => {
+  if ((DR.shapes.length || DR.line) && !DR.edit && !confirm('Leave Draw mode? The shapes drawn will be lost.')) return;
+  closeDraw();
+});
+$('dOk').addEventListener('click', finishDraw);
+$('pEditShape').addEventListener('click', () => { const p = partOf(sel[0]); if (p && p.prof) openDraw(p); });
+new ResizeObserver(() => { if (!$('drawOv').hidden) drawSize(); }).observe(dcv);
+dcv.tabIndex = -1;
 
 /* ================= ribbon ================= */
 function toast(t) {
@@ -993,6 +2042,7 @@ document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => {
 $('fsBtn').addEventListener('click', () => { document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen && stage.requestFullscreen(); });
 
 addEventListener('keydown', e => {
+  if (!$('drawOv').hidden) return;          // Draw mode handles its own keys
   const typing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable;
   const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
   if (e.key === 'Escape') {

@@ -13,7 +13,7 @@ Four spaces, CAD mode and an About page, each a single self-contained HTML file 
 
 ES Basic was called ES Standard; its file keeps the name `standard.html` so links and copies still work.
 
-Libraries load from CDNs. Spaces link to each other with relative links.
+Libraries load from CDNs. CAD mode also loads polygon-clipping (UMD build) the first time Draw's Pathfinder is used. Spaces link to each other with relative links.
 
 ## Rules
 
@@ -31,6 +31,14 @@ on a first visit, and Basic keeps the whole composition in IndexedDB (`es-basic`
 
 CAD mode saves objects as `.json` with `app: "exhibition-simulator-object"` (parts in mm, y up,
 base point at the origin on the floor) and keeps a library in localStorage under `es-cad-library`.
+Parts drawn in Draw mode have `shape: "extrude"`: an outline `prof` (`[{o:[[x,y]…], h:[holes]}]`, mm,
+centred) given a thickness `t`; `shape: "revolve"` turns such a half profile (x = distance from the axis)
+round the y axis. A raised panel is an `extrude` part lying flat (`rot` −90° on x) whose thickness is its height.
+Drawn parts keep the drawing itself in `src` (with curve handles) for Edit shape; the spaces ignore it.
+Files also give a raised panel `face` (`pts`, the line it follows in its outline frame, `closed`, `t`); Basic lays
+a picture along one face of it (object `img`, `imgSide: "other"` for the convex face).
+A box or cylinder with `open` (mm) has no top: walls and a base of that thickness.
+Basic and Cafeteria build both in `cadGeo` too.
 Basic (Designer mode) and Cafeteria (Edit content, Objects) place them as objects of type `cad`,
 from that library or a `.json` file; the project keeps a copy of the parts and a small picture.
 
